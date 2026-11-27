@@ -1,0 +1,3118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#065f46">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cucina Prep">
+    <title>Famiglia & Cucina Prep • Meal Plan, Frigo AI & Hurom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafaf9;
+            color: #1c1917;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+        .bottom-nav-safe { padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- HEADER FISSO -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-3">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center text-white shadow-sm text-lg shrink-0">
+                    🥗
+                </div>
+                <div class="truncate">
+                    <h1 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight tracking-tight truncate">Famiglia & Cucina Prep</h1>
+                    <p id="header-family-summary" class="text-[11px] font-medium text-emerald-700 truncate">
+                        2 Adulti • Stagione: Autunno
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="switchTab('settings')" id="header-api-status"
+                    class="flex items-center gap-1 bg-stone-100 hover:bg-stone-200 active:scale-95 transition text-stone-700 text-[11px] font-bold px-2.5 py-1.5 rounded-full border border-stone-200/80">
+                    <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span id="api-status-text">Proxy/AI</span>
+                </button>
+                <button onclick="openInstallModal()" class="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 active:scale-95 transition text-emerald-800 text-[11px] font-bold px-2.5 py-1.5 rounded-full border border-emerald-200/80">
+                    <span>📲</span>
+                    <span class="hidden sm:inline">App</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="max-w-xl mx-auto px-4 pt-4 pb-safe">
+
+        <!-- =========================================================
+             TAB 1: PIANO SETTIMANALE (MEAL PREP & CALENDARIO)
+        ========================================================== -->
+        <section id="view-plan" class="fade-in">
+            <!-- Hero Card Generazione Settimana & Batch Prep -->
+            <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white rounded-3xl p-4 mb-4 shadow-md">
+                <div class="flex items-start justify-between gap-2 mb-2.5">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-amber-400 text-stone-950 px-2 py-0.5 rounded-full">
+                                🍂 Stagione: Novembre
+                            </span>
+                            <span id="plan-portions-pill" class="text-[11px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">
+                                Dosi: 2.0x porzioni
+                            </span>
+                        </div>
+                        <h2 class="font-extrabold text-base leading-snug">Menu Settimanale & Batch Prep</h2>
+                        <p id="plan-style-subtitle" class="text-xs text-emerald-100/90 mt-0.5">Cucina Mediterranea • Stagionale</p>
+                    </div>
+                </div>
+
+                <!-- Barra Controllo Batch Meal Prep (Sabato / Domenica) & Calendario -->
+                <div class="bg-emerald-950/50 border border-emerald-400/25 rounded-2xl p-3 mb-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base">🗓️</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold text-amber-300 block leading-tight">Batch Meal Prep Settimanale</span>
+                                <span class="text-[10px] text-emerald-200">Prepara in anticipo le basi della settimana</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 bg-emerald-900/90 p-1 rounded-xl border border-emerald-500/30">
+                            <button type="button" onclick="setBatchPrepDay('Sabato')" id="btn-batch-sabato"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">Sabato</button>
+                            <button type="button" onclick="setBatchPrepDay('Domenica')" id="btn-batch-domenica"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">Domenica</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-emerald-500/20">
+                        <div class="flex items-center gap-1.5">
+                            <label for="batch-time-input" class="text-[10px] font-bold text-emerald-200">Ora inizio:</label>
+                            <input type="time" id="batch-time-input" value="09:30" onchange="setBatchPrepTime(this.value)"
+                                class="bg-white/95 text-stone-900 text-[11px] font-extrabold px-2 py-1 rounded-lg">
+                        </div>
+                        <button type="button" onclick="exportWeekendBatchToCalendar()"
+                            class="bg-white/15 hover:bg-white/25 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/20 transition flex items-center gap-1">
+                            <span>📅</span>
+                            <span>Salva Batch (.ics)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Azioni Principali Settimana -->
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <button onclick="generateWeeklyPlanAI()" id="btn-generate-week"
+                        class="bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-stone-950 font-extrabold text-xs py-3 px-3 rounded-2xl shadow-sm transition flex items-center justify-center gap-1.5">
+                        <span>✨</span>
+                        <span>Genera Menu AI</span>
+                    </button>
+                    <button onclick="syncWeekToShoppingList()"
+                        class="bg-white text-emerald-950 hover:bg-emerald-50 active:scale-[0.99] font-extrabold text-xs py-3 px-3 rounded-2xl shadow-sm transition flex items-center justify-center gap-1.5">
+                        <span>🛒</span>
+                        <span>Settimana a Spesa</span>
+                    </button>
+                </div>
+
+                <!-- Esporta tutte le preparazioni infrasettimanali -->
+                <button onclick="exportAllMidweekPrepsToCalendar()" id="btn-export-all-midweek"
+                    class="w-full bg-emerald-700/80 hover:bg-emerald-700 active:scale-[0.99] text-emerald-50 font-bold text-[11px] py-2.5 px-3 rounded-xl border border-emerald-400/30 transition flex items-center justify-center gap-1.5">
+                    <span>📆</span>
+                    <span id="midweek-count-label">Esporta Preparazioni Infrasettimanali in Calendario (0)</span>
+                </button>
+
+                <!-- Banner Caricamento Piano -->
+                <div id="plan-loading-banner" class="hidden mt-3 bg-emerald-950/70 border border-emerald-400/30 rounded-xl p-2.5 flex items-center gap-2.5">
+                    <div class="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                    <span id="plan-loading-text" class="text-xs font-medium text-emerald-100">Elaborazione menu settimanale di stagione...</span>
+                </div>
+            </div>
+
+            <!-- Selettore Giorni della Settimana -->
+            <div id="day-selector" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3"></div>
+
+            <!-- Intestazione Giorno Selezionato -->
+            <div class="flex items-center justify-between mb-3 px-1">
+                <div>
+                    <h3 id="selected-day-title" class="font-extrabold text-stone-900 text-base">Lunedì</h3>
+                    <p id="selected-day-subtitle" class="text-[11px] text-stone-500">Colazione, Pranzo e Cena</p>
+                </div>
+                <button onclick="syncSingleDayToShoppingList()" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200/70 transition">
+                    + Spesa Giorno
+                </button>
+            </div>
+
+            <!-- Card Pasti del Giorno -->
+            <div id="day-meals-container" class="space-y-3"></div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: SVUOTA-FRIGO DA FOTO (AI VISION)
+        ========================================================== -->
+        <section id="view-fridge" class="hidden fade-in">
+            <div class="bg-gradient-to-br from-amber-600 via-orange-600 to-rose-700 text-white rounded-3xl p-4 mb-4 shadow-md">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="text-2xl">📸</span>
+                    <div>
+                        <h2 class="font-extrabold text-base leading-tight">Svuota-Frigo & Dispensa AI</h2>
+                        <p class="text-xs text-amber-100">Scatta una foto agli ingredienti: l'AI li riconosce e crea ricette anti-spreco.</p>
+                    </div>
+                </div>
+
+                <!-- Input Fotocamera / Galleria -->
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                    <label class="cursor-pointer bg-white text-stone-900 hover:bg-amber-50 active:scale-95 font-extrabold text-xs py-3 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 transition text-center">
+                        <span>📷</span>
+                        <span>Scatta Foto Frigo</span>
+                        <input type="file" accept="image/*" capture="environment" onchange="handleFridgeImageUpload(event)" class="hidden">
+                    </label>
+                    <label class="cursor-pointer bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-white/25 font-bold text-xs py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 transition text-center">
+                        <span>🖼️</span>
+                        <span>Carica da Galleria</span>
+                        <input type="file" accept="image/*" onchange="handleFridgeImageUpload(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Anteprima Immagine Caricata -->
+            <div id="fridge-preview-card" class="hidden bg-white rounded-3xl border border-stone-200/80 p-3.5 mb-4 shadow-2xs">
+                <div class="relative rounded-2xl overflow-hidden bg-stone-100 max-h-56 flex items-center justify-center mb-3">
+                    <img id="fridge-preview-img" src="" alt="Anteprima frigo" class="w-full h-56 object-cover">
+                    <button onclick="clearFridgePhoto()" class="absolute top-2.5 right-2.5 bg-stone-900/75 text-white w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center">
+                        ✕
+                    </button>
+                </div>
+                <button onclick="analyzeFridgePhotoWithAI()" id="btn-analyze-fridge"
+                    class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-xs rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+                    <span>🔍</span>
+                    <span>Riconosci Ingredienti e Crea Ricette</span>
+                </button>
+            </div>
+
+            <!-- Banner Caricamento Vision -->
+            <div id="fridge-loading-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 mb-4 flex items-center gap-3">
+                <div class="w-5 h-5 border-2 border-amber-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                <span class="text-xs font-semibold text-amber-950">Analisi foto e creazione ricette anti-spreco per la famiglia...</span>
+            </div>
+
+            <!-- Lista Ingredienti Riconosciuti / Modificabili -->
+            <div class="bg-white rounded-3xl border border-stone-200/80 p-4 mb-4 shadow-2xs">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-extrabold text-stone-900 text-xs uppercase tracking-wider">Ingredienti Disponibili in Casa</h3>
+                    <span id="fridge-ing-count" class="text-[11px] font-bold text-emerald-700">0 articoli</span>
+                </div>
+                <p class="text-[11px] text-stone-500 mb-3">Puoi aggiungere o rimuovere ingredienti prima di generare le ricette.</p>
+
+                <form onsubmit="addManualFridgeIngredient(event)" class="flex gap-1.5 mb-3">
+                    <input type="text" id="fridge-manual-ing-input" placeholder="Es. 3 uova, zucchine, ricotta, petto di pollo..."
+                        class="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <button type="submit" class="bg-stone-900 text-white font-bold text-xs px-3.5 py-2 rounded-xl">+ Aggiungi</button>
+                </form>
+
+                <div id="fridge-ingredients-tags" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+                <button onclick="generateRecipesFromIngredientsList()" id="btn-recipes-from-tags"
+                    class="w-full py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-xs rounded-xl transition flex items-center justify-center gap-1.5">
+                    <span>🍳</span>
+                    <span>Elabora Ricette con Questi Ingredienti</span>
+                </button>
+            </div>
+
+            <!-- Ricette Proposte dallo Svuota-Frigo -->
+            <div id="fridge-recipes-results" class="space-y-3"></div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: ESTRATTORE HUROM (RICETTE WEB + MANUALI)
+        ========================================================== -->
+        <section id="view-hurom" class="hidden fade-in">
+            <!-- Pannello Hurom AI & Inserimento Manuale -->
+            <div class="bg-gradient-to-br from-teal-900 via-emerald-800 to-green-900 text-white rounded-3xl p-4 mb-4 shadow-md">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">🧃</span>
+                        <div>
+                            <h2 class="font-extrabold text-sm leading-tight">Estrattore Hurom a Freddo</h2>
+                            <p class="text-[11px] text-emerald-200">Succhi detox, latti vegetali e scoperta dal web</p>
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-1.5 cursor-pointer bg-white/10 hover:bg-white/15 px-2.5 py-1.5 rounded-full border border-white/15 transition select-none">
+                        <input type="checkbox" id="hurom-auto-toggle" onchange="toggleHuromAutoUpdate(this.checked)" class="sr-only peer">
+                        <div class="w-7 h-4 bg-emerald-950/60 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-amber-400"></div>
+                        <span class="text-[10px] font-bold text-emerald-100">Auto 24h</span>
+                    </label>
+                </div>
+
+                <!-- Ricerca Web AI per Estratti -->
+                <form onsubmit="handleHuromWebSearch(event)" class="flex gap-1.5 mb-2.5">
+                    <input type="text" id="hurom-web-input"
+                        placeholder="Cerca sul web: melograno, latte mandorla, detox..."
+                        class="flex-1 bg-white/95 text-stone-900 placeholder-stone-400 text-xs font-medium px-3 py-2.5 rounded-xl focus:outline-none">
+                    <button type="submit" id="btn-hurom-web"
+                        class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shrink-0">
+                        ✨ Cerca Web
+                    </button>
+                </form>
+
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="openNewHuromModal()"
+                        class="bg-white text-emerald-950 hover:bg-emerald-50 font-extrabold text-xs px-3 py-2 rounded-xl shadow-2xs flex items-center gap-1 transition">
+                        <span>➕</span>
+                        <span>Crea Ricetta Manuale</span>
+                    </button>
+                    <button type="button" onclick="fetchHuromRecipesFromWeb('')"
+                        class="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2">
+                        + Scopri 4 Nuove dal Web
+                    </button>
+                </div>
+
+                <div id="hurom-loading-banner" class="hidden mt-3 bg-emerald-950/70 border border-emerald-400/30 rounded-xl p-2.5 flex items-center gap-2.5">
+                    <div class="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                    <span id="hurom-loading-text" class="text-xs font-medium text-emerald-100">Ricerca ricette Hurom dal web...</span>
+                </div>
+            </div>
+
+            <!-- Filtri Hurom -->
+            <div id="hurom-category-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2"></div>
+
+            <!-- Griglia Ricette Hurom -->
+            <div id="hurom-recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: LISTA DELLA SPESA UNIFICATA
+        ========================================================== -->
+        <section id="view-shopping" class="hidden fade-in">
+            <!-- Riepilogo Fonti Attive nella Spesa -->
+            <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs mb-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="font-extrabold text-stone-900 text-sm flex items-center gap-1.5">
+                        <span>📋</span>
+                        <span>Fonti nella Lista della Spesa</span>
+                    </h2>
+                    <span id="shopping-total-badge" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                        0 articoli
+                    </span>
+                </div>
+                <div id="shopping-sources-summary" class="space-y-2"></div>
+            </div>
+
+            <!-- Aggiunta Manuale Extra -->
+            <form onsubmit="addManualShoppingItem(event)" class="flex gap-2 mb-4">
+                <input type="text" id="manual-shopping-input" placeholder="Aggiungi articolo extra (es. Olio EVO, Pane, Carta forno...)"
+                    class="flex-1 px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 shadow-2xs">
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-2xs shrink-0">
+                    + Extra
+                </button>
+            </form>
+
+            <!-- Barra Azioni Spesa -->
+            <div id="shopping-actions-bar" class="flex flex-wrap gap-2 mb-4">
+                <button onclick="copyShoppingListWhatsApp()" class="flex-1 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs">
+                    <span>📲</span>
+                    <span>Copia per WhatsApp</span>
+                </button>
+                <button onclick="clearCheckedShoppingItems()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold py-2.5 px-3 rounded-xl">
+                    Rimuovi spuntati
+                </button>
+                <button onclick="openResetShoppingModal()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold py-2.5 px-3 rounded-xl">
+                    Svuota
+                </button>
+            </div>
+
+            <!-- Elenco Reparti Supermercato -->
+            <div id="shopping-aisles-container" class="space-y-3.5"></div>
+        </section>
+
+        <!-- =========================================================
+             TAB 5: PROFILO FAMIGLIA, ELETTRODOMESTICI, STILI & API
+        ========================================================== -->
+        <section id="view-settings" class="hidden fade-in space-y-4">
+
+            <!-- CARD 1: MEMBRI DELLA FAMIGLIA PER CUI CUCINARE -->
+            <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">👨‍👩‍👧‍👦</span>
+                        <div>
+                            <h2 class="font-extrabold text-stone-900 text-sm">Membri della Famiglia</h2>
+                            <p class="text-[11px] text-stone-500">Attiva o disattiva chi mangia a casa questa settimana.</p>
+                        </div>
+                    </div>
+                    <span id="settings-total-portions-badge" class="text-[11px] font-extrabold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">
+                        2.0x porzioni
+                    </span>
+                </div>
+
+                <!-- Elenco Membri Configurati -->
+                <div id="family-members-list" class="space-y-2 mb-3"></div>
+
+                <!-- Aggiungi Nuovo Membro / Ospite -->
+                <form onsubmit="addFamilyMember(event)" class="bg-stone-50 p-3 rounded-2xl border border-stone-200/80 space-y-2">
+                    <span class="text-[11px] font-extrabold text-stone-700 block">+ Aggiungi Membro o Ospite</span>
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" id="new-member-name" required placeholder="Nome (es. Marco, Sofia, Nonna...)"
+                            class="col-span-6 bg-white border border-stone-200 rounded-xl px-2.5 py-2 text-xs">
+                        <select id="new-member-role" class="col-span-6 bg-white border border-stone-200 rounded-xl px-2 py-2 text-xs">
+                            <option value="1.0|Adulto">Adulto (1.0x)</option>
+                            <option value="0.5|Bimbo 2-4 anni">Bimbo 2-4 anni (0.5x)</option>
+                            <option value="0.7|Bambino 5-10 anni">Bambino 5-10 anni (0.7x)</option>
+                            <option value="1.1|Ragazzo / Sportivo">Ragazzo / Sportivo (1.1x)</option>
+                            <option value="0.8|Anziano / Leggero">Anziano / Leggero (0.8x)</option>
+                            <option value="1.0|Ospite">Ospite (1.0x)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs rounded-xl transition">
+                        Aggiungi alla Famiglia
+                    </button>
+                </form>
+            </div>
+
+            <!-- CARD 2: ELETTRODOMESTICI A DISPOSIZIONE -->
+            <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
+                <div class="flex items-center gap-2 mb-2.5">
+                    <span class="text-xl">🔌</span>
+                    <div>
+                        <h2 class="font-extrabold text-stone-900 text-sm">Elettrodomestici in Cucina</h2>
+                        <p class="text-[11px] text-stone-500">L'AI userà solo gli strumenti selezionati per le ricette.</p>
+                    </div>
+                </div>
+
+                <div id="appliances-chips-container" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+                <form onsubmit="addCustomAppliance(event)" class="flex gap-1.5">
+                    <input type="text" id="custom-appliance-input" placeholder="Aggiungi altro (es. Slow Cooker, Planetaria...)"
+                        class="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs">
+                    <button type="submit" class="bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl">+ Aggiungi</button>
+                </form>
+            </div>
+
+            <!-- CARD 3: TIPOLOGIA DI PIATTI & STILE CULINARIO -->
+            <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
+                <div class="flex items-center gap-2 mb-2.5">
+                    <span class="text-xl">🍽️</span>
+                    <div>
+                        <h2 class="font-extrabold text-stone-900 text-sm">Tipologia di Piatti & Stile</h2>
+                        <p class="text-[11px] text-stone-500">Seleziona uno o più stili per orientare il menu settimanale.</p>
+                    </div>
+                </div>
+
+                <div id="styles-chips-container" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+                <div>
+                    <label class="text-[11px] font-bold text-stone-600 block mb-1">Obiettivi o note culinarie libere</label>
+                    <input type="text" id="family-style-notes" onchange="saveFamilyPreferences()"
+                        placeholder="Es. Pranzetti facili da portare in ufficio, cene leggere..."
+                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+            </div>
+
+            <!-- CARD 4: ALLERGIE, INTOLLERANZE & VINCOLI -->
+            <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
+                <div class="flex items-center gap-2 mb-2.5">
+                    <span class="text-xl">🚫</span>
+                    <div>
+                        <h2 class="font-extrabold text-stone-900 text-sm">Allergie & Intolleranze</h2>
+                        <p class="text-[11px] text-stone-500">Esclusione rigorosa da tutte le ricette generate.</p>
+                    </div>
+                </div>
+
+                <div id="allergies-chips-container" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+                <div>
+                    <label class="text-[11px] font-bold text-stone-600 block mb-1">Altre allergie o ingredienti da evitare</label>
+                    <input type="text" id="family-custom-allergies" onchange="saveFamilyPreferences()"
+                        placeholder="Es. No funghi, no piccante, allergia kiwi..."
+                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+            </div>
+
+            <!-- CARD 5: CONFIGURAZIONE AI SICURA (PROXY SERVERLESS vs CHIAVE LOCALE) -->
+            <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-2xs">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="text-xl">🔐</span>
+                    <div>
+                        <h2 class="font-extrabold text-stone-900 text-sm">Connessione AI & Sicurezza Chiave API</h2>
+                        <p class="text-[11px] text-stone-500">Scegli come collegare Google AI Studio mantenendo la chiave protetta.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 p-1 bg-stone-100 rounded-2xl mb-3">
+                    <button type="button" onclick="setApiMode('proxy')" id="btn-mode-proxy"
+                        class="py-2 px-3 rounded-xl text-xs font-extrabold transition">
+                        🛡️ Proxy Sicuro (Consigliato)
+                    </button>
+                    <button type="button" onclick="setApiMode('direct')" id="btn-mode-direct"
+                        class="py-2 px-3 rounded-xl text-xs font-extrabold transition">
+                        🔑 Chiave Locale Browser
+                    </button>
+                </div>
+
+                <div id="panel-api-proxy" class="space-y-3">
+                    <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3 text-[11px] text-emerald-950 leading-relaxed">
+                        <strong>Massima sicurezza:</strong> La chiave <code>GEMINI_API_KEY</code> resta salvata solo nelle variabili d'ambiente del tuo server (Netlify/Cloudflare) e non viene mai scaricata dal telefono.
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-700 block mb-1">URL Endpoint Proxy Serverless</label>
+                        <input type="text" id="setting-proxy-url" value="/.netlify/functions/gemini"
+                            placeholder="/.netlify/functions/gemini"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs font-mono">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-700 block mb-1">PIN Personale di Protezione (opzionale)</label>
+                        <input type="password" id="setting-proxy-pin"
+                            placeholder="Imposta lo stesso APP_PIN configurato su Netlify"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                </div>
+
+                <div id="panel-api-direct" class="hidden space-y-3">
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 leading-relaxed">
+                        <strong>Uso privato sul dispositivo:</strong> La chiave viene salvata esclusivamente nel <code>localStorage</code> di questo telefono e inviata solo a <code>generativelanguage.googleapis.com</code>.
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-700 block mb-1">Chiave API Google AI Studio</label>
+                        <input type="password" id="setting-direct-key"
+                            placeholder="AIzaSy..."
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs font-mono">
+                    </div>
+                </div>
+
+                <div class="flex gap-2 mt-4">
+                    <button type="button" onclick="saveApiSettings()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs py-3 rounded-xl shadow-2xs transition">
+                        Salva Configurazione AI
+                    </button>
+                    <button type="button" onclick="testAiConnection()" class="bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs px-4 py-3 rounded-xl transition">
+                        Testa
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR (5 TAB) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 bottom-nav-safe">
+        <div class="max-w-xl mx-auto grid grid-cols-5">
+            <button onclick="switchTab('plan')" id="nav-plan" class="py-2 flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-bold transition">
+                <span class="text-lg leading-none">📅</span>
+                <span class="text-[10px]">Piano</span>
+            </button>
+            <button onclick="switchTab('fridge')" id="nav-fridge" class="py-2 flex flex-col items-center justify-center gap-0.5 text-stone-400 font-medium transition">
+                <span class="text-lg leading-none">📸</span>
+                <span class="text-[10px]">Frigo AI</span>
+            </button>
+            <button onclick="switchTab('hurom')" id="nav-hurom" class="py-2 flex flex-col items-center justify-center gap-0.5 text-stone-400 font-medium transition">
+                <span class="text-lg leading-none">🧃</span>
+                <span class="text-[10px]">Hurom</span>
+            </button>
+            <button onclick="switchTab('shopping')" id="nav-shopping" class="py-2 flex flex-col items-center justify-center gap-0.5 text-stone-400 font-medium transition relative">
+                <div class="relative">
+                    <span class="text-lg leading-none">🛒</span>
+                    <span id="nav-shopping-badge" class="hidden absolute -top-1.5 -right-3 bg-orange-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full min-w-[16px] text-center">0</span>
+                </div>
+                <span class="text-[10px]">Spesa</span>
+            </button>
+            <button onclick="switchTab('settings')" id="nav-settings" class="py-2 flex flex-col items-center justify-center gap-0.5 text-stone-400 font-medium transition">
+                <span class="text-lg leading-none">👨‍👩‍👧‍👦</span>
+                <span class="text-[10px]">Setup</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =========================================================
+         MODALE DETTAGLIO RICETTA (PASTO / FRIGO / HUROM)
+    ========================================================== -->
+    <div id="recipe-detail-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+            <div id="detail-modal-header" class="p-5 pb-4 bg-emerald-50 border-b border-stone-100 relative">
+                <button onclick="closeRecipeDetailModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/90 text-stone-700 flex items-center justify-center font-bold shadow-sm">✕</button>
+                <div class="flex items-center gap-3 pr-10">
+                    <div id="detail-modal-emoji" class="w-13 h-13 rounded-2xl bg-white shadow-sm flex items-center justify-center text-3xl shrink-0">🍽️</div>
+                    <div>
+                        <span id="detail-modal-tag" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-1">Categoria</span>
+                        <h3 id="detail-modal-title" class="font-extrabold text-stone-900 text-base leading-snug">Titolo</h3>
+                        <p id="detail-modal-meta" class="text-xs text-stone-500 mt-0.5">Porzioni famiglia</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <p id="detail-modal-desc" class="text-xs sm:text-sm text-stone-600 leading-relaxed"></p>
+
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-400 mb-2">Ingredienti Calibrati</h4>
+                    <ul id="detail-modal-ingredients" class="divide-y divide-stone-100 bg-white border border-stone-200/80 rounded-2xl px-3.5"></ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-400 mb-2">Procedimento & Consigli Meal Prep</h4>
+                    <ol id="detail-modal-steps" class="space-y-2 text-xs text-stone-700 list-decimal list-inside bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70"></ol>
+                </div>
+
+                <div id="detail-modal-tip-box" class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+                    <span class="text-xs font-extrabold text-amber-900 block mb-0.5">💡 Nota Conservazione / Estrattore</span>
+                    <p id="detail-modal-tip" class="text-xs text-amber-950/90 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div id="detail-modal-footer" class="p-4 bg-white border-t border-stone-100 flex gap-2"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE CREA RICETTA MANUALE HUROM
+    ========================================================== -->
+    <div id="new-hurom-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+            <div class="p-4 bg-emerald-50 border-b border-stone-200/70 flex items-center justify-between">
+                <h3 class="font-extrabold text-stone-900 text-sm">➕ Nuova Ricetta Estrattore Hurom</h3>
+                <button onclick="closeNewHuromModal()" class="w-8 h-8 rounded-full bg-white text-stone-600 font-bold">✕</button>
+            </div>
+            <form onsubmit="saveNewManualHuromRecipe(event)" class="p-4 overflow-y-auto space-y-3 flex-1">
+                <div>
+                    <label class="text-[11px] font-bold text-stone-700 block mb-1">Nome dell'Estratto / Latte Vegetale *</label>
+                    <input type="text" id="new-hurom-title" required placeholder="Es. Succo Melograno, Mela e Zenzero"
+                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-700 block mb-1">Categoria</label>
+                        <select id="new-hurom-category" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs">
+                            <option value="Energia">Energia</option>
+                            <option value="Detox">Detox</option>
+                            <option value="Immunità">Immunità</option>
+                            <option value="Latti Vegetali">Latti Vegetali</option>
+                            <option value="Digestivo">Digestivo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-stone-700 block mb-1">Resa (ml)</label>
+                        <input type="number" id="new-hurom-ml" value="500" min="100" max="2000" step="50"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-stone-700 block mb-1">Filtro Hurom & Consigli</label>
+                    <input type="text" id="new-hurom-tip" placeholder="Es. Filtro a fori fini, alternare ingredienti fibrosi"
+                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+
+                <!-- Righe Ingredienti Dinamiche -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-[11px] font-bold text-stone-700">Ingredienti *</label>
+                        <button type="button" onclick="addManualHuromIngRow()" class="text-[11px] font-extrabold text-emerald-700">+ Riga Ingrediente</button>
+                    </div>
+                    <div id="manual-hurom-ing-rows" class="space-y-2"></div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-2xl shadow-sm">
+                        Salva Ricetta Hurom
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE INSTALLAZIONE PWA -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-extrabold text-stone-900 text-base">📲 Installa come App sul Telefono</h3>
+                <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-bold">✕</button>
+            </div>
+            <p class="text-xs text-stone-600 mb-3 leading-relaxed">
+                Quando pubblichi questo file su <strong>Netlify</strong> o <strong>GitHub Pages</strong> (indirizzo <code>https://...</code>), puoi installarla come app nativa a schermo intero:
+            </p>
+            <div class="space-y-2.5 text-xs mb-4">
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80">
+                    <strong class="block text-emerald-950 mb-1">🤖 Android (Chrome / Samsung)</strong>
+                    Tocca i tre puntini <strong>⋮</strong> in alto a destra → <strong>Aggiungi a schermata Home</strong> → <strong>Installa</strong>.
+                </div>
+                <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80">
+                    <strong class="block text-stone-900 mb-1">🍎 iPhone / iPad (Safari)</strong>
+                    Tocca <strong>Condividi</strong> → <strong>Aggiungi a schermata Home</strong>.
+                </div>
+            </div>
+            <button onclick="closeInstallModal()" class="w-full py-2.5 bg-stone-900 text-white font-bold text-xs rounded-xl">Chiudi</button>
+        </div>
+    </div>
+
+    <!-- MODALE CONFERMA SVUOTA SPESA -->
+    <div id="reset-shopping-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center fade-in">
+            <div class="text-3xl mb-2">🗑️</div>
+            <h3 class="font-extrabold text-stone-900 text-sm mb-1">Svuotare la lista della spesa?</h3>
+            <p class="text-xs text-stone-500 mb-4">Verranno rimossi i pasti sincronizzati, gli estratti selezionati e gli extra.</p>
+            <div class="flex gap-2">
+                <button onclick="closeResetShoppingModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs">Annulla</button>
+                <button onclick="executeResetShopping()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">Sì, svuota</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICA -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+        <div id="toast-msg" class="bg-stone-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap"></div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. COSTANTI, DATI INIZIALI & STAGIONALITÀ
+        // =========================================================================
+        const STORAGE_KEY = 'famiglia_cucina_prep_v2';
+        const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+        const DAYS_OF_WEEK = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+        const MEAL_TYPES = [
+            { key: 'colazione', label: 'Colazione', icon: '☕' },
+            { key: 'pranzo', label: 'Pranzo', icon: '🍝' },
+            { key: 'cena', label: 'Cena', icon: '🍲' }
+        ];
+
+        const DEFAULT_APPLIANCES = [
+            'Estrattore a freddo Hurom',
+            'Friggitrice ad aria',
+            'Microonde',
+            'Frullatore / Mixer',
+            'Forno tradizionale',
+            'Robot da cucina / Bimby',
+            'Vaporiera',
+            'Pentola a pressione',
+            'Piastra / Griglia'
+        ];
+
+        const CULINARY_STYLES = [
+            'Cucina Mediterranea',
+            'Piatti Fitness / Proteici',
+            'Piatti Unici Veloci (20 min)',
+            'Cucina Tradizionale Italiana',
+            'Vegetariano / Flexitariano',
+            'Low Carb / Leggero',
+            'Baby-Friendly'
+        ];
+
+        const COMMON_ALLERGIES = [
+            'Glutine', 'Lattosio', 'Uova', 'Frutta a guscio',
+            'Pesce', 'Crostacei', 'Soia', 'Nichel', 'Vegetariano'
+        ];
+
+        const AISLES = {
+            'Ortofrutta': { icon: '🥬', order: 1 },
+            'Macelleria e Pescheria': { icon: '🥩', order: 2 },
+            'Latticini e Uova': { icon: '🥚', order: 3 },
+            'Dispensa, Cereali e Legumi': { icon: '🌾', order: 4 },
+            'Frutta Secca e Semi': { icon: '🥜', order: 5 },
+            'Spezie, Erbe e Condimenti': { icon: '🌿', order: 6 },
+            'Extra': { icon: '📝', order: 7 }
+        };
+
+        const DEFAULT_HUROM_RECIPES = [
+            {
+                id: 'hurom-ace-autunno',
+                title: 'ACE Autunnale Melograno & Carote',
+                category: 'Energia',
+                emoji: '🥕',
+                yieldMl: 500,
+                tip: 'Filtro a fori fini. Alterna i chicchi di melograno a bastoncini di carota per ottimizzare la resa.',
+                ingredients: [
+                    { name: 'Carote', qty: 250, unit: 'g', aisle: 'Ortofrutta' },
+                    { name: 'Melograno (chicchi)', qty: 150, unit: 'g', aisle: 'Ortofrutta' },
+                    { name: 'Arance bionde', qty: 2, unit: 'pz', aisle: 'Ortofrutta' },
+                    { name: 'Zenzero fresco', qty: 10, unit: 'g', aisle: 'Spezie, Erbe e Condimenti' }
+                ]
+            },
+            {
+                id: 'hurom-detox-verde',
+                title: 'Detox Verde Finocchio & Mela',
+                category: 'Detox',
+                emoji: '🍏',
+                yieldMl: 450,
+                tip: 'Filtro a fori fini. Taglia il sedano a tocchetti di 2-3 cm per evitare che le fibre si avvolgano.',
+                ingredients: [
+                    { name: 'Finocchio fresco', qty: 200, unit: 'g', aisle: 'Ortofrutta' },
+                    { name: 'Mela verde', qty: 1.5, unit: 'pz', aisle: 'Ortofrutta' },
+                    { name: 'Sedano', qty: 100, unit: 'g', aisle: 'Ortofrutta' },
+                    { name: 'Limone', qty: 0.5, unit: 'pz', aisle: 'Ortofrutta' }
+                ]
+            },
+            {
+                id: 'hurom-latte-mandorla',
+                title: 'Latte di Mandorla Fatto in Casa',
+                category: 'Latti Vegetali',
+                emoji: '🥛',
+                yieldMl: 600,
+                tip: 'Ammolla le mandorle 8-12 ore. Chiudi il tappo salvagoccia Hurom prima di versare mandorle e acqua.',
+                ingredients: [
+                    { name: 'Mandorle pelate', qty: 150, unit: 'g', aisle: 'Frutta Secca e Semi' },
+                    { name: 'Acqua filtrata', qty: 500, unit: 'ml', aisle: 'Dispensa, Cereali e Legumi' },
+                    { name: 'Datteri denocciolati', qty: 2, unit: 'pz', aisle: 'Frutta Secca e Semi' }
+                ]
+            },
+            {
+                id: 'hurom-curcuma-immunita',
+                title: 'Shot Agrumi, Curcuma & Zenzero',
+                category: 'Immunità',
+                emoji: '🍊',
+                yieldMl: 350,
+                tip: 'Sciacqua subito la coclea dopo l\'estrazione per evitare che la curcuma macchi le parti in plastica.',
+                ingredients: [
+                    { name: 'Arance bionde', qty: 2, unit: 'pz', aisle: 'Ortofrutta' },
+                    { name: 'Curcuma fresca', qty: 25, unit: 'g', aisle: 'Spezie, Erbe e Condimenti' },
+                    { name: 'Zenzero fresco', qty: 25, unit: 'g', aisle: 'Spezie, Erbe e Condimenti' },
+                    { name: 'Limone', qty: 1, unit: 'pz', aisle: 'Ortofrutta' }
+                ]
+            }
+        ];
+
+        // Piano settimanale completo con metadati Batch Weekend vs Preparazione Infrasettimanale & Elettrodomestici
+        const DEFAULT_WEEKLY_PLAN = {
+            'Lunedì': {
+                colazione: {
+                    title: 'Porridge d\'Avena con Mela, Cannella e Noci',
+                    proteinTag: 'Cereali & Frutta Secca',
+                    emoji: '🥣',
+                    prepDurationMin: 5,
+                    applianceUsed: 'Microonde',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '09:30',
+                    description: 'Colazione calda e saziante con mele di stagione e noci.',
+                    steps: ['Prepara i vasetti di avena e spezie durante il batch del weekend.', 'Al mattino aggiungi latte e scalda 2 minuti al microonde con mela e noci.'],
+                    mealPrepTip: 'Porziona 3 vasetti secchi nel batch del weekend per velocizzare le mattine.',
+                    ingredients: [
+                        { name: 'Fiocchi d\'avena', qty: 60, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Latte o bevanda vegetale', qty: 200, unit: 'ml', aisle: 'Latticini e Uova' },
+                        { name: 'Mela', qty: 1, unit: 'pz', aisle: 'Ortofrutta' },
+                        { name: 'Noci sgusciate', qty: 15, unit: 'g', aisle: 'Frutta Secca e Semi' }
+                    ]
+                },
+                pranzo: {
+                    title: 'Pasta Integrale con Crema di Zucca, Ceci e Rosmarino',
+                    proteinTag: 'Legumi',
+                    emoji: '🍝',
+                    prepDurationMin: 20,
+                    applianceUsed: 'Frullatore / Mixer',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '10:00',
+                    description: 'Piatto unico autunnale ricco di fibre e proteine vegetali.',
+                    steps: ['Nel batch del weekend cuoci zucca e ceci e frulla metà composto con il mixer.', 'Lunedì cuoci la pasta e manteca con la crema già pronta in 2 minuti.'],
+                    mealPrepTip: 'La crema di zucca e ceci si conserva 3 giorni in frigo in contenitore ermetico.',
+                    ingredients: [
+                        { name: 'Pasta integrale', qty: 85, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Zucca pulita', qty: 150, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Ceci cotti', qty: 100, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Rosmarino fresco', qty: 5, unit: 'g', aisle: 'Spezie, Erbe e Condimenti' }
+                    ]
+                },
+                cena: {
+                    title: 'Filetto di Orata in Friggitrice ad Aria con Finocchi e Patate',
+                    proteinTag: 'Pesce',
+                    emoji: '🐟',
+                    prepDurationMin: 20,
+                    applianceUsed: 'Friggitrice ad aria',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Lunedì (stesso giorno)',
+                    prepTime: '19:30',
+                    description: 'Cottura espressa croccante fuori e morbida dentro per mantenere il pesce freschissimo.',
+                    steps: ['Cuoci finocchi e patate a spicchi in friggitrice ad aria a 190°C per 12 minuti.', 'Aggiungi i filetti di orata conditi con olio e limone e cuoci altri 7 minuti a 185°C.'],
+                    mealPrepTip: 'Il pesce fresco rende al meglio cotto espresso in friggitrice ad aria.',
+                    ingredients: [
+                        { name: 'Filetto di orata', qty: 160, unit: 'g', aisle: 'Macelleria e Pescheria' },
+                        { name: 'Finocchi', qty: 150, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Patate', qty: 120, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Limone', qty: 0.5, unit: 'pz', aisle: 'Ortofrutta' }
+                    ]
+                }
+            },
+            'Martedì': {
+                colazione: {
+                    title: 'Pane Integrale Tostato, Ricotta e Pere',
+                    proteinTag: 'Latticini',
+                    emoji: '🍐',
+                    prepDurationMin: 5,
+                    applianceUsed: 'Piastra / Griglia',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '09:30',
+                    description: 'Colazione equilibrata con carboidrati complessi, proteine e frutta autunnale.',
+                    steps: ['Tosta le fette di pane integrale.', 'Spalma la ricotta fresca e completa con fettine di pera e cannella.'],
+                    mealPrepTip: 'Affetta il pane già nel weekend e conservalo in sacchetto per tostarlo al volo.',
+                    ingredients: [
+                        { name: 'Pane integrale', qty: 70, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Ricotta fresca', qty: 80, unit: 'g', aisle: 'Latticini e Uova' },
+                        { name: 'Pera', qty: 1, unit: 'pz', aisle: 'Ortofrutta' }
+                    ]
+                },
+                pranzo: {
+                    title: 'Straccetti di Pollo al Limone con Broccoli e Riso Basmati',
+                    proteinTag: 'Carne Bianca',
+                    emoji: '🍗',
+                    prepDurationMin: 25,
+                    applianceUsed: 'Vaporiera',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '10:30',
+                    description: 'Pasto fitness bilanciato pronto nelle schiscette dal batch del weekend.',
+                    steps: ['Cuoci riso basmati e broccoli al vapore durante il batch.', 'Rosola gli straccetti di pollo al limone e suddividi nei contenitori ermetici.'],
+                    mealPrepTip: 'Scalda al microonde 2 minuti con un goccio d\'acqua per mantenere il pollo tenero.',
+                    ingredients: [
+                        { name: 'Petto di pollo', qty: 140, unit: 'g', aisle: 'Macelleria e Pescheria' },
+                        { name: 'Broccoli', qty: 180, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Riso basmati', qty: 75, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Limone', qty: 0.5, unit: 'pz', aisle: 'Ortofrutta' }
+                    ]
+                },
+                cena: {
+                    title: 'Frittata al Forno con Cavolo Nero, Porri e Parmigiano',
+                    proteinTag: 'Uova',
+                    emoji: '🍳',
+                    prepDurationMin: 25,
+                    applianceUsed: 'Forno tradizionale',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Martedì (stesso giorno)',
+                    prepTime: '19:30',
+                    description: 'Cena veloce con uova fresche e ortaggi tipici della stagione fredda.',
+                    steps: ['Appassisci i porri e il cavolo nero.', 'Unisci alle uova sbattute con parmigiano e inforna a 180°C per 15 minuti.'],
+                    mealPrepTip: 'Puoi usare cavolo nero già pulito e tagliato durante il batch del weekend.',
+                    ingredients: [
+                        { name: 'Uova', qty: 2, unit: 'pz', aisle: 'Latticini e Uova' },
+                        { name: 'Cavolo nero', qty: 120, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Porri', qty: 60, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Parmigiano Reggiano', qty: 15, unit: 'g', aisle: 'Latticini e Uova' }
+                    ]
+                }
+            },
+            'Mercoledì': {
+                colazione: {
+                    title: 'Yogurt Greco, Kiwi, Mandorle e Fiocchi di Farro',
+                    proteinTag: 'Latticini & Semi',
+                    emoji: '🥝',
+                    prepDurationMin: 5,
+                    applianceUsed: 'Nessuno',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '09:30',
+                    description: 'Ricca di vitamina C dai kiwi italiani di stagione.',
+                    steps: ['Versa lo yogurt in una ciotola.', 'Aggiungi i kiwi a cubetti, i fiocchi di farro e le mandorle tritate.'],
+                    mealPrepTip: 'Prepara mix di frutta secca e fiocchi in vasetti monoporzione nel weekend.',
+                    ingredients: [
+                        { name: 'Yogurt greco bianco', qty: 150, unit: 'g', aisle: 'Latticini e Uova' },
+                        { name: 'Kiwi', qty: 1.5, unit: 'pz', aisle: 'Ortofrutta' },
+                        { name: 'Fiocchi di farro', qty: 40, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Mandorle', qty: 15, unit: 'g', aisle: 'Frutta Secca e Semi' }
+                    ]
+                },
+                pranzo: {
+                    title: 'Zuppa di Lenticchie, Carote, Sedano e Crostini',
+                    proteinTag: 'Legumi',
+                    emoji: '🍲',
+                    prepDurationMin: 30,
+                    applianceUsed: 'Pentola a pressione',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Martedì (sera prima)',
+                    prepTime: '20:30',
+                    description: 'Comfort food autunnale ricco di ferro e fibra preparato la sera prima in 15 minuti.',
+                    steps: ['Martedì sera rosola carote e sedano, aggiungi lenticchie e brodo in pentola a pressione.', 'Cuoci 12 minuti dal fischio e conserva in frigo per il pranzo di mercoledì.'],
+                    mealPrepTip: 'Prepararla martedì sera garantisce freschezza a metà settimana.',
+                    ingredients: [
+                        { name: 'Lenticchie secche', qty: 90, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Carote', qty: 80, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Sedano', qty: 50, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Pane casereccio', qty: 50, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' }
+                    ]
+                },
+                cena: {
+                    title: 'Salmone Glassato in Friggitrice ad Aria con Spinaci e Crema di Carote',
+                    proteinTag: 'Pesce',
+                    emoji: '🍣',
+                    prepDurationMin: 20,
+                    applianceUsed: 'Friggitrice ad aria',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Mercoledì (stesso giorno)',
+                    prepTime: '19:45',
+                    description: 'Ricco di Omega-3 con contorno colorato adatto anche ai bambini.',
+                    steps: ['Frulla le carote cotte con un filo d\'olio extravergine.', 'Cuoci il trancio di salmone in friggitrice ad aria a 180°C per 9 minuti e salta gli spinaci.'],
+                    mealPrepTip: 'La crema di carote può essere preparata in anticipo, mentre il salmone va cotto espresso.',
+                    ingredients: [
+                        { name: 'Trancio di salmone', qty: 150, unit: 'g', aisle: 'Macelleria e Pescheria' },
+                        { name: 'Spinaci freschi', qty: 150, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Carote', qty: 150, unit: 'g', aisle: 'Ortofrutta' }
+                    ]
+                }
+            },
+            'Giovedì': {
+                colazione: {
+                    title: 'Pancake Integrali alla Banana con Crema 100% Nocciole',
+                    proteinTag: 'Uova & Cereali',
+                    emoji: '🥞',
+                    prepDurationMin: 15,
+                    applianceUsed: 'Frullatore / Mixer',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Mercoledì (sera prima)',
+                    prepTime: '20:30',
+                    description: 'Senza zuccheri aggiunti, dolci naturalmente grazie alla banana.',
+                    steps: ['Frulla banana, uovo e farina integrale.', 'Cuoci piccoli pancake in padella antiaderente 2 minuti per lato.'],
+                    mealPrepTip: 'Preparali mercoledì sera per averli pronti giovedì e venerdì mattina.',
+                    ingredients: [
+                        { name: 'Banana matura', qty: 0.5, unit: 'pz', aisle: 'Ortofrutta' },
+                        { name: 'Uova', qty: 1, unit: 'pz', aisle: 'Latticini e Uova' },
+                        { name: 'Farina integrale', qty: 50, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Crema 100% nocciole', qty: 15, unit: 'g', aisle: 'Frutta Secca e Semi' }
+                    ]
+                },
+                pranzo: {
+                    title: 'Orzotto Cremoso con Radicchio Rosso Tardivo e Noci',
+                    proteinTag: 'Cereali',
+                    emoji: '🍚',
+                    prepDurationMin: 25,
+                    applianceUsed: 'Robot da cucina / Bimby',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Mercoledì (sera prima)',
+                    prepTime: '20:00',
+                    description: 'Piatto di stagione con radicchio invernale ricco di antiossidanti.',
+                    steps: ['Appassisci il radicchio tagliato a listarelle con scalogno.', 'Cuoci l\'orzo perlato con brodo vegetale e manteca con parmigiano e noci.'],
+                    mealPrepTip: 'Ottimo anche tiepido nella lunch-box del giovedì.',
+                    ingredients: [
+                        { name: 'Orzo perlato', qty: 80, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Radicchio rosso', qty: 120, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Parmigiano Reggiano', qty: 20, unit: 'g', aisle: 'Latticini e Uova' },
+                        { name: 'Noci sgusciate', qty: 15, unit: 'g', aisle: 'Frutta Secca e Semi' }
+                    ]
+                },
+                cena: {
+                    title: 'Polpette di Tacchino e Cavolfiore Croccante in Friggitrice ad Aria',
+                    proteinTag: 'Carne Bianca',
+                    emoji: '🧆',
+                    prepDurationMin: 20,
+                    applianceUsed: 'Friggitrice ad aria',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Giovedì (stesso giorno)',
+                    prepTime: '19:30',
+                    description: 'Polpette morbide e dorate senza frittura.',
+                    steps: ['Impasta macinato di tacchino, pangrattato e prezzemolo.', 'Cuoci in friggitrice ad aria a 185°C per 14 minuti insieme alle cimette di cavolfiore alla curcuma.'],
+                    mealPrepTip: 'Cottura rapida in 14 minuti senza sporcare padelle.',
+                    ingredients: [
+                        { name: 'Macinato di tacchino', qty: 150, unit: 'g', aisle: 'Macelleria e Pescheria' },
+                        { name: 'Cavolfiore', qty: 180, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Pangrattato', qty: 20, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' }
+                    ]
+                }
+            },
+            'Venerdì': {
+                colazione: {
+                    title: 'Estratto Fresco d\'Arance e Toast con Avocado e Uovo',
+                    proteinTag: 'Uova',
+                    emoji: '🥑',
+                    prepDurationMin: 10,
+                    applianceUsed: 'Estrattore a freddo Hurom',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Venerdì (stesso giorno)',
+                    prepTime: '07:45',
+                    description: 'Colazione salata energetica accompagnata da spremuta estratta a freddo.',
+                    steps: ['Estrai le arance con Hurom.', 'Tosta il pane, spalma mezzo avocado con limone e completa con un uovo strapazzato.'],
+                    mealPrepTip: 'L\'estratto va preparato al momento per preservare la vitamina C.',
+                    ingredients: [
+                        { name: 'Pane integrale', qty: 60, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Uova', qty: 1, unit: 'pz', aisle: 'Latticini e Uova' },
+                        { name: 'Avocado', qty: 0.5, unit: 'pz', aisle: 'Ortofrutta' },
+                        { name: 'Arance', qty: 2, unit: 'pz', aisle: 'Ortofrutta' }
+                    ]
+                },
+                pranzo: {
+                    title: 'Cous Cous Integrale con Verdure Arrosto e Feta',
+                    proteinTag: 'Latticini / Vegetale',
+                    emoji: '🥗',
+                    prepDurationMin: 15,
+                    applianceUsed: 'Forno tradizionale',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Giovedì (sera prima)',
+                    prepTime: '20:15',
+                    description: 'Piatto unico veloce da assemblare in 10 minuti.',
+                    steps: ['Idrata il cous cous con acqua calda per 5 minuti e sgrana con olio.', 'Unisci zucca e carote arrostite e cubetti di feta.'],
+                    mealPrepTip: 'Assembla la schiscetta giovedì sera per venerdì a pranzo.',
+                    ingredients: [
+                        { name: 'Cous cous integrale', qty: 80, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Zucca pulita', qty: 120, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Carote', qty: 100, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Feta greca', qty: 60, unit: 'g', aisle: 'Latticini e Uova' }
+                    ]
+                },
+                cena: {
+                    title: 'Merluzzo in Umido con Pomodorini, Olive e Bietole al Vapore',
+                    proteinTag: 'Pesce',
+                    emoji: '🐟',
+                    prepDurationMin: 20,
+                    applianceUsed: 'Vaporiera',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Venerdì (stesso giorno)',
+                    prepTime: '19:45',
+                    description: 'Ricetta mediterranea leggera e saporita.',
+                    steps: ['Fai insaporire pomodorini e olive in padella, adagia il merluzzo e cuoci coperto 10 minuti.', 'Cuoci le bietole al vapore.'],
+                    mealPrepTip: 'Cottura espressa del venerdì sera in soli 15 minuti.',
+                    ingredients: [
+                        { name: 'Filetto di merluzzo', qty: 160, unit: 'g', aisle: 'Macelleria e Pescheria' },
+                        { name: 'Bietole fresche', qty: 180, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Pomodorini', qty: 100, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Olive taggiasche', qty: 20, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' }
+                    ]
+                }
+            },
+            'Sabato': {
+                colazione: {
+                    title: 'Torta Soffice Mele e Yogurt Fatta in Casa + Tè Verde',
+                    proteinTag: 'Colazione Weekend',
+                    emoji: '🥧',
+                    prepDurationMin: 35,
+                    applianceUsed: 'Forno tradizionale',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '09:30',
+                    description: 'Dolce casalingo leggero con tante mele per il weekend.',
+                    steps: ['Mescola farina, yogurt, uova e mele a fettine, poi inforna a 180°C per 30 minuti.'],
+                    mealPrepTip: 'Preparala il sabato mattina durante la sessione batch.',
+                    ingredients: [
+                        { name: 'Mele', qty: 1, unit: 'pz', aisle: 'Ortofrutta' },
+                        { name: 'Yogurt bianco', qty: 50, unit: 'g', aisle: 'Latticini e Uova' },
+                        { name: 'Farina tipo 1', qty: 50, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' }
+                    ]
+                },
+                pranzo: {
+                    title: 'Tagliata di Manzo alla Piastra con Rucola, Grana e Patate',
+                    proteinTag: 'Carne Rossa',
+                    emoji: '🥩',
+                    prepDurationMin: 25,
+                    applianceUsed: 'Piastra / Griglia',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Sabato (stesso giorno)',
+                    prepTime: '12:30',
+                    description: 'Pasto completo del sabato con carne rossa settimanale.',
+                    steps: ['Cuoci le patate a spicchi al forno o airfryer.', 'Scotta la tagliata su piastra rovente 2-3 minuti per lato e servi su rucola e scaglie di grana.'],
+                    mealPrepTip: 'La carne rossa alla piastra va cotta rigorosamente al momento.',
+                    ingredients: [
+                        { name: 'Tagliata di manzo', qty: 150, unit: 'g', aisle: 'Macelleria e Pescheria' },
+                        { name: 'Rucola', qty: 60, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Patate', qty: 180, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Parmigiano Reggiano', qty: 15, unit: 'g', aisle: 'Latticini e Uova' }
+                    ]
+                },
+                cena: {
+                    title: 'Pinsa Integrale al Forno con Verdure Grigliate e Mozzarella',
+                    proteinTag: 'Lievitati',
+                    emoji: '🍕',
+                    prepDurationMin: 20,
+                    applianceUsed: 'Forno tradizionale',
+                    prepType: 'midweek_prep',
+                    prepDayOffset: 'Sabato (stesso giorno)',
+                    prepTime: '20:00',
+                    description: 'Serata pizza equilibrata fatta in casa.',
+                    steps: ['Condisci la base pinsa integrale con passata e inforna a 220°C per 8 minuti, aggiungendo mozzarella e verdure negli ultimi 3 minuti.'],
+                    mealPrepTip: 'Cottura espressa del sabato sera.',
+                    ingredients: [
+                        { name: 'Base pinsa/pizza integrale', qty: 150, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Passata di pomodoro', qty: 80, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Mozzarella', qty: 80, unit: 'g', aisle: 'Latticini e Uova' },
+                        { name: 'Funghi champignon', qty: 80, unit: 'g', aisle: 'Ortofrutta' }
+                    ]
+                }
+            },
+            'Domenica': {
+                colazione: {
+                    title: 'Crepes Integrali con Composta di Arance e Ricotta',
+                    proteinTag: 'Latticini & Uova',
+                    emoji: '🍊',
+                    prepDurationMin: 15,
+                    applianceUsed: 'Frullatore / Mixer',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '09:30',
+                    description: 'Colazione della domenica profumata agli agrumi.',
+                    steps: ['Frulla farina, latte e uovo, cuoci crepes sottili e farcisci con ricotta e composta d\'arance.'],
+                    mealPrepTip: 'Le crepes vuote avanzate si conservano in frigo.',
+                    ingredients: [
+                        { name: 'Farina integrale', qty: 50, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Latte o bevanda vegetale', qty: 120, unit: 'ml', aisle: 'Latticini e Uova' },
+                        { name: 'Composta di arance', qty: 30, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Ricotta fresca', qty: 40, unit: 'g', aisle: 'Latticini e Uova' }
+                    ]
+                },
+                pranzo: {
+                    title: 'Lasagne al Forno con Ragù di Lenticchie e Zucca',
+                    proteinTag: 'Legumi & Cereali',
+                    emoji: '🥘',
+                    prepDurationMin: 35,
+                    applianceUsed: 'Forno tradizionale',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '11:00',
+                    description: 'Piatto della domenica ricco, vegetariano e bilanciato.',
+                    steps: ['Prepara il ragù di lenticchie e zucca, alterna sfoglie e besciamella e inforna 25 minuti a 180°C.'],
+                    mealPrepTip: 'Prepara una teglia extra già porzionata per la settimana.',
+                    ingredients: [
+                        { name: 'Sfoglie per lasagne', qty: 90, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Lenticchie cotte', qty: 100, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' },
+                        { name: 'Zucca pulita', qty: 100, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Passata di pomodoro', qty: 120, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' }
+                    ]
+                },
+                cena: {
+                    title: 'Vellutata di Porri, Patate e Ceci Croccanti',
+                    proteinTag: 'Legumi',
+                    emoji: '🥣',
+                    prepDurationMin: 20,
+                    applianceUsed: 'Frullatore / Mixer',
+                    prepType: 'weekend_batch',
+                    prepDayOffset: 'Batch Weekend',
+                    prepTime: '11:30',
+                    description: 'Cena calda e leggera per chiudere la settimana.',
+                    steps: ['Cuoci porri e patate nel brodo, frulla con il mixer e servi con ceci tostati in friggitrice ad aria.'],
+                    mealPrepTip: 'Preparabile in blocco durante il batch domenicale.',
+                    ingredients: [
+                        { name: 'Porri', qty: 120, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Patate', qty: 120, unit: 'g', aisle: 'Ortofrutta' },
+                        { name: 'Ceci cotti', qty: 80, unit: 'g', aisle: 'Dispensa, Cereali e Legumi' }
+                    ]
+                }
+            }
+        };
+
+        // =========================================================================
+        // 2. STATO APPLICAZIONE & PERSISTENZA
+        // =========================================================================
+        let state = {
+            activeTab: 'plan',
+            selectedDay: 'Lunedì',
+            family: {
+                members: [
+                    { id: 'm1', name: 'Adulto 1', role: 'Adulto', factor: 1.0, active: true },
+                    { id: 'm2', name: 'Adulto 2', role: 'Adulto', factor: 1.0, active: true }
+                ],
+                appliances: [
+                    'Estrattore a freddo Hurom',
+                    'Friggitrice ad aria',
+                    'Microonde',
+                    'Frullatore / Mixer',
+                    'Forno tradizionale',
+                    'Vaporiera',
+                    'Pentola a pressione',
+                    'Piastra / Griglia'
+                ],
+                styles: ['Cucina Mediterranea', 'Piatti Unici Veloci (20 min)'],
+                styleNotes: '',
+                allergies: [],
+                customAllergies: '',
+                batchPrepDay: 'Domenica', // 'Sabato' | 'Domenica'
+                batchPrepTime: '09:30'
+            },
+            apiConfig: {
+                mode: 'proxy',
+                proxyUrl: '/.netlify/functions/gemini',
+                proxyPin: '',
+                directKey: ''
+            },
+            weeklyPlan: JSON.parse(JSON.stringify(DEFAULT_WEEKLY_PLAN)),
+            completedMeals: {},
+            fridge: {
+                imageBase64: null,
+                imageMime: 'image/jpeg',
+                ingredients: [],
+                recipes: []
+            },
+            hurom: {
+                category: 'Tutti',
+                autoUpdate: true,
+                lastSync: 0,
+                customRecipes: []
+            },
+            shopping: {
+                planDaysSynced: [],
+                huromSelected: {},
+                fridgeExtras: [],
+                manualItems: [],
+                checked: {}
+            }
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                state = {
+                    ...state,
+                    ...parsed,
+                    family: {
+                        ...state.family,
+                        ...(parsed.family || {}),
+                        members: Array.isArray(parsed.family?.members) && parsed.family.members.length > 0
+                            ? parsed.family.members
+                            : state.family.members,
+                        appliances: Array.isArray(parsed.family?.appliances)
+                            ? parsed.family.appliances
+                            : state.family.appliances,
+                        styles: Array.isArray(parsed.family?.styles)
+                            ? parsed.family.styles
+                            : state.family.styles
+                    },
+                    apiConfig: { ...state.apiConfig, ...(parsed.apiConfig || {}) },
+                    weeklyPlan: parsed.weeklyPlan || state.weeklyPlan,
+                    completedMeals: parsed.completedMeals || {},
+                    fridge: {
+                        ...state.fridge,
+                        ...(parsed.fridge || {}),
+                        imageBase64: null
+                    },
+                    hurom: { ...state.hurom, ...(parsed.hurom || {}) },
+                    shopping: { ...state.shopping, ...(parsed.shopping || {}) }
+                };
+            } catch (e) {
+                console.error('Errore caricamento stato:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                const toSave = {
+                    ...state,
+                    fridge: { ...state.fridge, imageBase64: null }
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+            } catch (e) {
+                console.error('Errore salvataggio stato:', e);
+            }
+        }
+
+        function getActiveMembers() {
+            return (state.family.members || []).filter(m => m.active);
+        }
+
+        function getFamilyMultiplier() {
+            const active = getActiveMembers();
+            if (active.length === 0) return 1.0;
+            const total = active.reduce((acc, m) => acc + (Number(m.factor) || 1.0), 0);
+            return Math.round(total * 10) / 10;
+        }
+
+        function getAllergiesPromptText() {
+            const list = [...(state.family.allergies || [])];
+            if (state.family.customAllergies && state.family.customAllergies.trim()) {
+                list.push(state.family.customAllergies.trim());
+            }
+            return list.length > 0 ? list.join(', ') : 'Nessuna allergia segnalata';
+        }
+
+        // =========================================================================
+        // 3. GENERAZIONE FILE CALENDARIO (.ICS) PER DISPOSITIVI ANDROID / IOS
+        // =========================================================================
+        function formatIcsDate(dateObj) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${dateObj.getFullYear()}${pad(dateObj.getMonth() + 1)}${pad(dateObj.getDate())}T${pad(dateObj.getHours())}${pad(dateObj.getMinutes())}00`;
+        }
+
+        function escapeIcsText(str) {
+            return String(str || '')
+                .replace(/\\/g, '\\\\')
+                .replace(/;/g, '\\;')
+                .replace(/,/g, '\\,')
+                .replace(/\n/g, '\\n');
+        }
+
+        // Calcola la prossima occorrenza di un giorno della settimana ('Lunedì'..'Domenica') a partire da domani/prossima settimana
+        function getNextDateForDayName(dayName, timeStr = '19:30') {
+            const mapDay = {
+                'Domenica': 0, 'Lunedì': 1, 'Martedì': 2, 'Mercoledì': 3,
+                'Giovedì': 4, 'Venerdì': 5, 'Sabato': 6
+            };
+            const targetDow = mapDay[dayName] !== undefined ? mapDay[dayName] : 1;
+            const now = new Date();
+            const currentDow = now.getDay();
+
+            // Se si tratta del Batch Prep del weekend, trova il prossimo Sabato o Domenica
+            let diff = targetDow - currentDow;
+            if (diff < 0) diff += 7;
+            if (diff === 0) {
+                const [hh, mm] = timeStr.split(':').map(Number);
+                if (now.getHours() > hh || (now.getHours() === hh && now.getMinutes() >= mm)) {
+                    diff = 7;
+                }
+            }
+
+            const result = new Date(now);
+            result.setDate(now.getDate() + diff);
+            const [hours, minutes] = (timeStr || '19:30').split(':').map(Number);
+            result.setHours(hours || 19, minutes || 30, 0, 0);
+            return result;
+        }
+
+        function downloadIcsEvents(events, filename = 'cucina_meal_prep.ics') {
+            if (!events || events.length === 0) {
+                showToast('Nessun evento da esportare in calendario', 'ℹ️');
+                return;
+            }
+
+            const nowStamp = formatIcsDate(new Date());
+            let icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Famiglia & Cucina Prep//IT',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH'
+            ];
+
+            events.forEach((ev, idx) => {
+                const startStr = formatIcsDate(ev.startDate);
+                const endDate = new Date(ev.startDate.getTime() + (ev.durationMin || 30) * 60000);
+                const endStr = formatIcsDate(endDate);
+
+                icsLines.push(
+                    'BEGIN:VEVENT',
+                    `UID:cucina-prep-${Date.now()}-${idx}@famigliaprep.app`,
+                    `DTSTAMP:${nowStamp}`,
+                    `DTSTART:${startStr}`,
+                    `DTEND:${endStr}`,
+                    `SUMMARY:${escapeIcsText(ev.title)}`,
+                    `DESCRIPTION:${escapeIcsText(ev.description)}`,
+                    'BEGIN:VALARM',
+                    'TRIGGER:-PT30M',
+                    'ACTION:DISPLAY',
+                    `DESCRIPTION:Promemoria preparazione: ${escapeIcsText(ev.title)}`,
+                    'END:VALARM',
+                    'END:VEVENT'
+                );
+            });
+
+            icsLines.push('END:VCALENDAR');
+            const icsContent = icsLines.join('\r\n');
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+            showToast('Evento calendario pronto! Aprilo per salvarlo.', '📅');
+        }
+
+        function exportWeekendBatchToCalendar() {
+            const batchDay = state.family.batchPrepDay || 'Domenica';
+            const batchTime = state.family.batchPrepTime || '09:30';
+            const startDate = getNextDateForDayName(batchDay, batchTime);
+            const mult = getFamilyMultiplier();
+
+            const batchMeals = [];
+            DAYS_OF_WEEK.forEach(day => {
+                MEAL_TYPES.forEach(m => {
+                    const meal = state.weeklyPlan[day]?.[m.key];
+                    if (meal && meal.prepType === 'weekend_batch') {
+                        batchMeals.push(`• [${day} - ${m.label}] ${meal.title} (${meal.applianceUsed || 'Cucina'})`);
+                    }
+                });
+            });
+
+            const desc = batchMeals.length > 0
+                ? `Sessione Batch Meal Prep (${mult}x porzioni famiglia).\n\nPreparazioni previste:\n${batchMeals.join('\n')}`
+                : `Sessione Batch Meal Prep settimanale (${mult}x porzioni famiglia).`;
+
+            downloadIcsEvents([{
+                title: `🍳 Batch Meal Prep Settimanale (${batchMeals.length} ricette)`,
+                startDate,
+                durationMin: Math.max(60, batchMeals.length * 15),
+                description: desc
+            }], `batch_meal_prep_${batchDay.toLowerCase()}.ics`);
+        }
+
+        function exportSingleMidweekPrepToCalendar(day, mealTypeKey) {
+            const meal = state.weeklyPlan[day]?.[mealTypeKey];
+            if (!meal) return;
+
+            // Determina il giorno effettivo dell'evento (es. se prepDayOffset cita un giorno precedente, usa quello, altrimenti il giorno del pasto)
+            let targetDay = day;
+            if (meal.prepDayOffset) {
+                const foundDay = DAYS_OF_WEEK.find(d => meal.prepDayOffset.toLowerCase().includes(d.toLowerCase()));
+                if (foundDay) targetDay = foundDay;
+            }
+
+            const startDate = getNextDateForDayName(targetDay, meal.prepTime || '19:30');
+            const mult = getFamilyMultiplier();
+            const ings = (meal.ingredients || []).map(i => `- ${i.name}: ${formatQty(i.qty * mult, i.unit)}`).join('\n');
+            const steps = (meal.steps || []).map((s, idx) => `${idx + 1}. ${s}`).join('\n');
+
+            const description = `Preparazione per ${day} (${mealTypeKey.toUpperCase()}) - Dosi ${mult}x famiglia.\nElettrodomestico: ${meal.applianceUsed || 'Standard'}\n\nINGREDIENTI:\n${ings}\n\nPASSAGGI:\n${steps}`;
+
+            downloadIcsEvents([{
+                title: `👨‍🍳 Prep Cucina: ${meal.title}`,
+                startDate,
+                durationMin: Number(meal.prepDurationMin) || 30,
+                description
+            }], `prep_${day.toLowerCase()}_${mealTypeKey}.ics`);
+        }
+
+        function exportAllMidweekPrepsToCalendar() {
+            const events = [];
+            const mult = getFamilyMultiplier();
+
+            DAYS_OF_WEEK.forEach(day => {
+                MEAL_TYPES.forEach(m => {
+                    const meal = state.weeklyPlan[day]?.[m.key];
+                    if (meal && meal.prepType === 'midweek_prep') {
+                        let targetDay = day;
+                        if (meal.prepDayOffset) {
+                            const foundDay = DAYS_OF_WEEK.find(d => meal.prepDayOffset.toLowerCase().includes(d.toLowerCase()));
+                            if (foundDay) targetDay = foundDay;
+                        }
+                        const startDate = getNextDateForDayName(targetDay, meal.prepTime || '19:30');
+                        const ings = (meal.ingredients || []).map(i => `- ${i.name}: ${formatQty(i.qty * mult, i.unit)}`).join('\n');
+                        events.push({
+                            title: `👨‍🍳 Prep ${day}: ${meal.title}`,
+                            startDate,
+                            durationMin: Number(meal.prepDurationMin) || 30,
+                            description: `Pasto: ${day} (${m.label}) • Elettrodomestico: ${meal.applianceUsed || 'Standard'}\n\nIngredienti (${mult}x):\n${ings}`
+                        });
+                    }
+                });
+            });
+
+            downloadIcsEvents(events, 'preparazioni_infrasettimanali_cucina.ics');
+        }
+
+        // =========================================================================
+        // 4. MOTORE DI CHIAMATA AI SICURO (PROXY SERVERLESS O CHIAVE DIRETTA)
+        // =========================================================================
+        async function callGeminiSecure({ prompt, useSearch = false, imageBase64 = null, imageMime = 'image/jpeg' }) {
+            const { mode, proxyUrl, proxyPin, directKey } = state.apiConfig;
+
+            const parts = [{ text: prompt }];
+            if (imageBase64) {
+                parts.push({
+                    inlineData: {
+                        mimeType: imageMime,
+                        data: imageBase64
+                    }
+                });
+            }
+
+            const geminiPayload = {
+                contents: [{ role: 'user', parts }],
+                generationConfig: { temperature: 0.65 }
+            };
+
+            if (useSearch && !imageBase64) {
+                geminiPayload.tools = [{ google_search: {} }];
+            }
+
+            const delays = [1000, 2000, 4000];
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    let response;
+
+                    if (mode === 'direct' && directKey && directKey.trim().length > 10) {
+                        const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(directKey.trim())}`;
+                        response = await fetch(directUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(geminiPayload)
+                        });
+                    } else {
+                        const targetUrl = (proxyUrl || '/.netlify/functions/gemini').trim();
+                        response = await fetch(targetUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                ...(proxyPin ? { 'X-App-Pin': proxyPin } : {})
+                            },
+                            body: JSON.stringify({
+                                payload: geminiPayload,
+                                pin: proxyPin || ''
+                            })
+                        });
+                    }
+
+                    if (response.status === 401 || response.status === 403) {
+                        throw new Error('PIN non valido o chiave API non autorizzata.');
+                    }
+                    if (response.status === 404) {
+                        throw new Error('Endpoint Proxy non trovato. Verifica URL nel tab Setup.');
+                    }
+                    if (!response.ok) {
+                        throw new Error(`Errore server (${response.status})`);
+                    }
+
+                    const data = await response.json();
+                    if (data.error) {
+                        throw new Error(data.error.message || data.error);
+                    }
+
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    if (!text) throw new Error('Risposta AI vuota');
+                    return text;
+                } catch (err) {
+                    if (attempt < delays.length && !err.message.includes('404') && !err.message.includes('PIN')) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    } else {
+                        throw err;
+                    }
+                }
+            }
+        }
+
+        function extractJsonFromText(rawText) {
+            const firstBracket = rawText.indexOf('[');
+            const firstBrace = rawText.indexOf('{');
+            let start = -1;
+            let end = -1;
+
+            if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+                start = firstBracket;
+                end = rawText.lastIndexOf(']');
+            } else if (firstBrace !== -1) {
+                start = firstBrace;
+                end = rawText.lastIndexOf('}');
+            }
+
+            if (start === -1 || end === -1 || end <= start) {
+                throw new Error('Formato JSON non valido nella risposta AI');
+            }
+            return JSON.parse(rawText.substring(start, end + 1));
+        }
+
+        // =========================================================================
+        // 5. NAVIGAZIONE & HEADER
+        // =========================================================================
+        function switchTab(tab) {
+            state.activeTab = tab;
+            const views = ['plan', 'fridge', 'hurom', 'shopping', 'settings'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                const nav = document.getElementById(`nav-${v}`);
+                if (v === tab) {
+                    el.classList.remove('hidden');
+                    nav.classList.replace('text-stone-400', 'text-emerald-700');
+                    nav.classList.replace('font-medium', 'font-bold');
+                } else {
+                    el.classList.add('hidden');
+                    nav.classList.replace('text-emerald-700', 'text-stone-400');
+                    nav.classList.replace('font-bold', 'font-medium');
+                }
+            });
+
+            if (tab === 'plan') renderWeeklyPlan();
+            if (tab === 'fridge') renderFridgeSection();
+            if (tab === 'hurom') renderHuromSection();
+            if (tab === 'shopping') renderShoppingSection();
+            if (tab === 'settings') renderSettingsSection();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHeaderSummary() {
+            const activeMembers = getActiveMembers();
+            const mult = getFamilyMultiplier();
+            const allergiesCount = (state.family.allergies || []).length;
+            const namesPreview = activeMembers.length <= 3
+                ? activeMembers.map(m => m.name).join(', ')
+                : `${activeMembers.length} membri attivi`;
+
+            document.getElementById('header-family-summary').textContent =
+                `${namesPreview || '1 Adulto'} (${mult}x)${allergiesCount > 0 ? ` • ${allergiesCount} esclusioni` : ''}`;
+
+            const pill = document.getElementById('plan-portions-pill');
+            if (pill) pill.textContent = `Dosi: ${mult}x porzioni`;
+
+            const styleSub = document.getElementById('plan-style-subtitle');
+            if (styleSub) {
+                const styles = state.family.styles || [];
+                styleSub.textContent = styles.length > 0 ? styles.slice(0, 2).join(' • ') : 'Dieta bilanciata di stagione';
+            }
+
+            const dot = document.getElementById('api-status-dot');
+            const txt = document.getElementById('api-status-text');
+            if (state.apiConfig.mode === 'direct' && state.apiConfig.directKey) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                txt.textContent = 'AI Locale';
+            } else if (state.apiConfig.proxyUrl) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                txt.textContent = 'Proxy AI';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                txt.textContent = 'Configura AI';
+            }
+        }
+
+        // =========================================================================
+        // 6. TAB 1: PIANO SETTIMANALE (MEAL PREP & CALENDARIO)
+        // =========================================================================
+        function setBatchPrepDay(day) {
+            state.family.batchPrepDay = day;
+            saveState();
+            renderWeeklyPlan();
+            showToast(`Giorno Batch Meal Prep impostato su ${day}`, '🗓️');
+        }
+
+        function setBatchPrepTime(timeVal) {
+            state.family.batchPrepTime = timeVal || '09:30';
+            saveState();
+        }
+
+        function renderWeeklyPlan() {
+            // Aggiorna stato pulsanti Sabato / Domenica
+            const btnSab = document.getElementById('btn-batch-sabato');
+            const btnDom = document.getElementById('btn-batch-domenica');
+            const isSab = state.family.batchPrepDay === 'Sabato';
+            if (btnSab && btnDom) {
+                btnSab.className = isSab
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-400 text-stone-950 shadow-2xs transition'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-200 hover:text-white transition';
+                btnDom.className = !isSab
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-400 text-stone-950 shadow-2xs transition'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-200 hover:text-white transition';
+            }
+            const timeInput = document.getElementById('batch-time-input');
+            if (timeInput) timeInput.value = state.family.batchPrepTime || '09:30';
+
+            // Conta preparazioni infrasettimanali totali
+            let midweekTotal = 0;
+            DAYS_OF_WEEK.forEach(d => {
+                MEAL_TYPES.forEach(m => {
+                    if (state.weeklyPlan[d]?.[m.key]?.prepType === 'midweek_prep') midweekTotal++;
+                });
+            });
+            const midweekLabel = document.getElementById('midweek-count-label');
+            if (midweekLabel) {
+                midweekLabel.textContent = `Esporta Preparazioni Infrasettimanali in Calendario (${midweekTotal})`;
+            }
+
+            // Selettore giorni
+            const selector = document.getElementById('day-selector');
+            selector.innerHTML = DAYS_OF_WEEK.map(day => {
+                const isSelected = state.selectedDay === day;
+                const isSynced = state.shopping.planDaysSynced.includes(day);
+                const shortName = day.substring(0, 3);
+                return `
+                    <button onclick="selectDay('${day}')"
+                        class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-extrabold border transition flex flex-col items-center min-w-[54px] ${
+                            isSelected
+                                ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                                : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                        }">
+                        <span>${shortName}</span>
+                        <span class="w-1.5 h-1.5 rounded-full mt-1 ${isSynced ? (isSelected ? 'bg-amber-300' : 'bg-emerald-500') : 'bg-transparent'}"></span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('selected-day-title').textContent = state.selectedDay;
+            const dayMeals = state.weeklyPlan[state.selectedDay] || {};
+            const mult = getFamilyMultiplier();
+            const container = document.getElementById('day-meals-container');
+
+            container.innerHTML = MEAL_TYPES.map(mType => {
+                const meal = dayMeals[mType.key];
+                const mealKey = `${state.selectedDay}_${mType.key}`;
+                const isDone = Boolean(state.completedMeals[mealKey]);
+
+                if (!meal) {
+                    return `
+                        <div class="bg-white rounded-2xl border border-stone-200 p-4 text-center">
+                            <span class="text-xs text-stone-400">Nessun pasto pianificato per ${mType.label}</span>
+                        </div>
+                    `;
+                }
+
+                const isMidweek = meal.prepType === 'midweek_prep';
+                const prepBadgeHtml = isMidweek
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-full">⏰ Prep Infrasettimanale: ${meal.prepDayOffset || state.selectedDay} ${meal.prepTime || ''}</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70 px-2 py-0.5 rounded-full">📦 Batch ${state.family.batchPrepDay}</span>`;
+
+                const applianceHtml = meal.applianceUsed && meal.applianceUsed !== 'Nessuno'
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-stone-100 text-stone-700 px-2 py-0.5 rounded-full">🔌 ${meal.applianceUsed}</span>`
+                    : '';
+
+                const ingPreview = (meal.ingredients || [])
+                    .slice(0, 3)
+                    .map(i => `${i.name} (${formatQty(i.qty * mult, i.unit)})`)
+                    .join(' • ');
+
+                return `
+                    <div class="bg-white rounded-3xl border ${isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-stone-200/80'} p-4 shadow-2xs transition">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">${mType.icon}</span>
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">${mType.label}</span>
+                                    <span class="text-[10px] font-semibold text-stone-400">${meal.proteinTag || 'Bilanciato'} • ⏱️ ${meal.prepDurationMin || 20} min</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="regenerateSingleMealAI('${state.selectedDay}', '${mType.key}')"
+                                    class="px-2.5 py-1 rounded-xl bg-stone-100 hover:bg-amber-100 text-stone-700 hover:text-amber-900 text-[11px] font-bold transition" title="Cambia pasto con AI">
+                                    🔄 Cambia
+                                </button>
+                                <button onclick="toggleMealCompleted('${state.selectedDay}', '${mType.key}')"
+                                    class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+                                        isDone ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-stone-600'
+                                    }">
+                                    ${isDone ? '✓ Pronto' : 'Da fare'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Badge Preparazione & Elettrodomestico -->
+                        <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                            ${prepBadgeHtml}
+                            ${applianceHtml}
+                        </div>
+
+                        <div onclick="openMealDetailModal('${state.selectedDay}', '${mType.key}')" class="cursor-pointer">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="text-2xl">${meal.emoji || '🍽️'}</span>
+                                <h4 class="font-extrabold text-stone-900 text-sm leading-snug ${isDone ? 'line-through text-stone-400' : ''}">${meal.title}</h4>
+                            </div>
+                            <p class="text-[11px] text-stone-500 line-clamp-2 mb-2.5">${ingPreview}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-stone-100">
+                            ${isMidweek ? `
+                                <button type="button" onclick="exportSingleMidweekPrepToCalendar('${state.selectedDay}', '${mType.key}')"
+                                    class="bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-950 border border-amber-300/80 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+                                    <span>📅</span>
+                                    <span>Salva in Calendario</span>
+                                </button>
+                            ` : `
+                                <span class="text-[11px] font-semibold text-stone-500 truncate">💡 ${meal.mealPrepTip || 'Preparabile nel batch'}</span>
+                            `}
+                            <button type="button" onclick="openMealDetailModal('${state.selectedDay}', '${mType.key}')"
+                                class="text-[11px] font-extrabold text-emerald-700 hover:underline shrink-0 ml-auto">
+                                Dettagli →
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectDay(day) {
+            state.selectedDay = day;
+            renderWeeklyPlan();
+        }
+
+        function toggleMealCompleted(day, mealKey) {
+            const fullKey = `${day}_${mealKey}`;
+            if (state.completedMeals[fullKey]) delete state.completedMeals[fullKey];
+            else state.completedMeals[fullKey] = true;
+            saveState();
+            renderWeeklyPlan();
+        }
+
+        async function generateWeeklyPlanAI() {
+            const banner = document.getElementById('plan-loading-banner');
+            const loadingText = document.getElementById('plan-loading-text');
+            const btn = document.getElementById('btn-generate-week');
+
+            banner.classList.remove('hidden');
+            loadingText.textContent = 'Elaborazione menu settimanale calibrato su famiglia, elettrodomestici e stili...';
+            btn.disabled = true;
+
+            const currentMonth = new Date().toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+            const activeMembersDesc = getActiveMembers().map(m => `${m.name} (${m.role}, porzione ${m.factor}x)`).join(', ');
+            const allergiesStr = getAllergiesPromptText();
+            const appliancesStr = (state.family.appliances || []).join(', ') || 'Fornelli e forno standard';
+            const stylesStr = (state.family.styles || []).join(', ') || 'Cucina Mediterranea bilanciata';
+            const styleNotes = state.family.styleNotes ? `Note preferenze: ${state.family.styleNotes}.` : '';
+            const batchDay = state.family.batchPrepDay || 'Domenica';
+
+            const prompt = `Sei un nutrizionista e chef esperto di Meal Prep familiare in Italia.
+Siamo nel mese di ${currentMonth}: prediligi VERDURE E FRUTTA DI STAGIONE in Italia.
+MEMBRI FAMIGLIA ATTIVI PER CUI CUCINARE: ${activeMembersDesc}.
+ALLERGIE E INTOLERANZE DA ESCLUDERE ASSOLUTAMENTE: ${allergiesStr}.
+ELETTRODOMESTICI A DISPOSIZIONE IN CUCINA (usa SOLO questi): ${appliancesStr}.
+TIPOLOGIA DI PIATTI E STILE CULINARIO RICHIESTO: ${stylesStr}. ${styleNotes}
+GIORNO DI BATCH MEAL PREP PRINCIPALE: ${batchDay}.
+
+Genera un piano settimanale completo e bilanciato per tutti i 7 giorni (Lunedì, Martedì, Mercoledì, Giovedì, Venerdì, Sabato, Domenica) con 3 pasti al giorno ("colazione", "pranzo", "cena"), alternando carne bianca, carne rossa (max 1 volta), pesce (2-3 volte), legumi (3-4 volte), uova e cereali integrali.
+Per OGNI ricetta indica chiaramente:
+- "prepType": usa "weekend_batch" se può essere preparata in anticipo il ${batchDay}, oppure "midweek_prep" se richiede preparazione/cottura espressa o la sera prima durante la settimana (es. pesce fresco, carne alla piastra, ammollo/cottura infrasettimanale).
+- "prepDayOffset": se "weekend_batch" scrivi "Batch Weekend"; se "midweek_prep" indica quando prepararla (es. "Mercoledì (stesso giorno)" oppure "Martedì (sera prima)").
+- "prepTime": orario suggerito formato HH:MM (es. "19:30" o "20:30").
+- "prepDurationMin": durata in minuti (numero intero, es. 20).
+- "applianceUsed": quale elettrodomestico tra quelli disponibili usare (o "Nessuno" se a crudo).
+- "ingredients": quantità ("qty") riferite a 1 PORZIONE STANDARD ADULTO.
+
+Restituisci ESCLUSIVAMENTE un oggetto JSON valido con questa struttura:
+{
+  "Lunedì": {
+    "colazione": {
+      "title": "Nome piatto",
+      "proteinTag": "Cereali / Uova / Latticini",
+      "emoji": "🥣",
+      "prepDurationMin": 10,
+      "applianceUsed": "Microonde",
+      "prepType": "weekend_batch",
+      "prepDayOffset": "Batch Weekend",
+      "prepTime": "09:30",
+      "description": "Breve descrizione",
+      "steps": ["Passaggio 1", "Passaggio 2"],
+      "mealPrepTip": "Consiglio pratico",
+      "ingredients": [
+        { "name": "Ingrediente", "qty": 80, "unit": "g", "aisle": "Ortofrutta" }
+      ]
+    },
+    "pranzo": { ... },
+    "cena": { ... }
+  },
+  "Martedì": { ... },
+  "Mercoledì": { ... },
+  "Giovedì": { ... },
+  "Venerdì": { ... },
+  "Sabato": { ... },
+  "Domenica": { ... }
+}
+Per "unit" usa SOLO: "g", "ml", "pz".
+Per "aisle" usa SOLO: "Ortofrutta", "Macelleria e Pescheria", "Latticini e Uova", "Dispensa, Cereali e Legumi", "Frutta Secca e Semi", "Spezie, Erbe e Condimenti".`;
+
+            try {
+                const rawText = await callGeminiSecure({ prompt, useSearch: true });
+                const newPlan = extractJsonFromText(rawText);
+
+                if (!newPlan || !newPlan['Lunedì']) {
+                    throw new Error('Struttura piano settimanale incompleta');
+                }
+
+                DAYS_OF_WEEK.forEach(day => {
+                    if (newPlan[day]) state.weeklyPlan[day] = newPlan[day];
+                });
+                state.completedMeals = {};
+                saveState();
+                renderWeeklyPlan();
+                showToast('Menu settimanale personalizzato generato!', '✨');
+            } catch (err) {
+                showToast(err.message || 'Errore generazione AI. Verifica configurazione nel tab Setup.', '⚠️');
+            } finally {
+                banner.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        async function regenerateSingleMealAI(day, mealTypeKey) {
+            const banner = document.getElementById('plan-loading-banner');
+            const loadingText = document.getElementById('plan-loading-text');
+            banner.classList.remove('hidden');
+            loadingText.textContent = `Rigenerazione ${mealTypeKey} di ${day}...`;
+
+            const currentMeal = state.weeklyPlan[day]?.[mealTypeKey]?.title || '';
+            const allergiesStr = getAllergiesPromptText();
+            const appliancesStr = (state.family.appliances || []).join(', ');
+            const stylesStr = (state.family.styles || []).join(', ');
+            const currentMonth = new Date().toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+
+            const prompt = `Suggerisci 1 alternativa sana e con ingredienti di stagione (${currentMonth} in Italia) per ${mealTypeKey} di ${day}, diversa da "${currentMeal}".
+Escludi: ${allergiesStr}.
+Elettrodomestici disponibili: ${appliancesStr}.
+Stile culinario: ${stylesStr}.
+Dosi per 1 porzione adulto.
+Restituisci SOLO un oggetto JSON valido:
+{
+  "title": "Nome piatto",
+  "proteinTag": "Fonte principale",
+  "emoji": "🍽️",
+  "prepDurationMin": 20,
+  "applianceUsed": "Friggitrice ad aria",
+  "prepType": "midweek_prep",
+  "prepDayOffset": "${day} (stesso giorno)",
+  "prepTime": "19:30",
+  "description": "Descrizione",
+  "steps": ["Step 1", "Step 2"],
+  "mealPrepTip": "Consiglio pratico",
+  "ingredients": [
+    { "name": "Ingrediente", "qty": 150, "unit": "g", "aisle": "Ortofrutta" }
+  ]
+}`;
+
+            try {
+                const rawText = await callGeminiSecure({ prompt, useSearch: true });
+                const newMeal = extractJsonFromText(rawText);
+                if (newMeal && newMeal.title) {
+                    state.weeklyPlan[day][mealTypeKey] = newMeal;
+                    delete state.completedMeals[`${day}_${mealTypeKey}`];
+                    saveState();
+                    renderWeeklyPlan();
+                    showToast(`${mealTypeKey} di ${day} aggiornato!`, '🔄');
+                }
+            } catch (err) {
+                showToast(err.message || 'Impossibile rigenerare il pasto.', '⚠️');
+            } finally {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function syncWeekToShoppingList() {
+            state.shopping.planDaysSynced = [...DAYS_OF_WEEK];
+            saveState();
+            renderWeeklyPlan();
+            updateShoppingBadge();
+            showToast('Tutti i 7 giorni inviati alla Lista della Spesa!', '🛒');
+        }
+
+        function syncSingleDayToShoppingList() {
+            if (!state.shopping.planDaysSynced.includes(state.selectedDay)) {
+                state.shopping.planDaysSynced.push(state.selectedDay);
+                saveState();
+                renderWeeklyPlan();
+                updateShoppingBadge();
+                showToast(`${state.selectedDay} aggiunto alla Lista della Spesa!`, '🛒');
+            } else {
+                showToast(`${state.selectedDay} è già nella Lista della Spesa`, 'ℹ️');
+            }
+        }
+
+        // =========================================================================
+        // 7. TAB 2: SVUOTA-FRIGO DA FOTO (AI VISION)
+        // =========================================================================
+        function handleFridgeImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 1024;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    state.fridge.imageBase64 = dataUrl.split(',')[1];
+                    state.fridge.imageMime = 'image/jpeg';
+
+                    document.getElementById('fridge-preview-img').src = dataUrl;
+                    document.getElementById('fridge-preview-card').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearFridgePhoto() {
+            state.fridge.imageBase64 = null;
+            document.getElementById('fridge-preview-card').classList.add('hidden');
+            document.getElementById('fridge-preview-img').src = '';
+        }
+
+        async function analyzeFridgePhotoWithAI() {
+            if (!state.fridge.imageBase64) {
+                showToast('Scatta o carica prima una foto del frigo!', '📷');
+                return;
+            }
+
+            const banner = document.getElementById('fridge-loading-banner');
+            const btn = document.getElementById('btn-analyze-fridge');
+            banner.classList.remove('hidden');
+            btn.disabled = true;
+
+            const allergiesStr = getAllergiesPromptText();
+            const appliancesStr = (state.family.appliances || []).join(', ');
+            const mult = getFamilyMultiplier();
+
+            const prompt = `Analizza questa foto del frigorifero o della dispensa.
+1. Identifica tutti gli ingredienti alimentari visibili.
+2. Proponi 3 ricette anti-spreco reali e gustose usando quegli ingredienti e gli elettrodomestici disponibili (${appliancesStr}), calibrate per ${mult} porzioni adulto e rispettando queste esclusioni: ${allergiesStr}.
+
+Restituisci ESCLUSIVAMENTE un oggetto JSON valido:
+{
+  "recognizedIngredients": ["Zucchine", "Uova", "Parmigiano"],
+  "recipes": [
+    {
+      "title": "Nome ricetta anti-spreco",
+      "emoji": "🍳",
+      "prepTime": "20 min",
+      "applianceUsed": "Friggitrice ad aria",
+      "description": "Descrizione breve",
+      "steps": ["Passaggio 1", "Passaggio 2"],
+      "ingredientsInFridge": ["Zucchine", "Uova"],
+      "missingIngredients": [
+        { "name": "Cipolla", "qty": 1, "unit": "pz", "aisle": "Ortofrutta" }
+      ]
+    }
+  ]
+}`;
+
+            try {
+                const rawText = await callGeminiSecure({
+                    prompt,
+                    imageBase64: state.fridge.imageBase64,
+                    imageMime: state.fridge.imageMime
+                });
+                const result = extractJsonFromText(rawText);
+
+                if (Array.isArray(result.recognizedIngredients)) state.fridge.ingredients = result.recognizedIngredients;
+                if (Array.isArray(result.recipes)) state.fridge.recipes = result.recipes;
+                saveState();
+                renderFridgeSection();
+                showToast('Ingredienti riconosciuti e ricette pronte!', '✨');
+            } catch (err) {
+                showToast(err.message || 'Errore analisi foto. Verifica configurazione AI.', '⚠️');
+            } finally {
+                banner.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        async function generateRecipesFromIngredientsList() {
+            if (state.fridge.ingredients.length === 0) {
+                showToast('Aggiungi almeno 2 ingredienti in casa!', 'ℹ️');
+                return;
+            }
+
+            const banner = document.getElementById('fridge-loading-banner');
+            const btn = document.getElementById('btn-recipes-from-tags');
+            banner.classList.remove('hidden');
+            btn.disabled = true;
+
+            const allergiesStr = getAllergiesPromptText();
+            const appliancesStr = (state.family.appliances || []).join(', ');
+            const mult = getFamilyMultiplier();
+
+            const prompt = `Ho questi ingredienti in frigo/dispensa: ${state.fridge.ingredients.join(', ')}.
+Elettrodomestici disponibili: ${appliancesStr}.
+Crea 3 ricette anti-spreco bilanciate per ${mult} porzioni adulto. Escludi: ${allergiesStr}.
+Restituisci SOLO un array JSON valido:
+[
+  {
+    "title": "Nome ricetta",
+    "emoji": "🍲",
+    "prepTime": "20 min",
+    "applianceUsed": "Forno tradizionale",
+    "description": "Descrizione",
+    "steps": ["Passaggio 1", "Passaggio 2"],
+    "ingredientsInFridge": ["Ingrediente 1"],
+    "missingIngredients": [
+      { "name": "Extra da comprare", "qty": 100, "unit": "g", "aisle": "Ortofrutta" }
+    ]
+  }
+]`;
+
+            try {
+                const rawText = await callGeminiSecure({ prompt, useSearch: false });
+                const recipes = extractJsonFromText(rawText);
+                if (Array.isArray(recipes)) {
+                    state.fridge.recipes = recipes;
+                    saveState();
+                    renderFridgeSection();
+                    showToast('Nuove ricette svuota-frigo generate!', '🍳');
+                }
+            } catch (err) {
+                showToast(err.message || 'Errore generazione ricette.', '⚠️');
+            } finally {
+                banner.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        function addManualFridgeIngredient(e) {
+            e.preventDefault();
+            const input = document.getElementById('fridge-manual-ing-input');
+            const raw = input.value.trim();
+            if (!raw) return;
+
+            raw.split(',').map(s => s.trim()).filter(Boolean).forEach(item => {
+                if (!state.fridge.ingredients.includes(item)) state.fridge.ingredients.push(item);
+            });
+            input.value = '';
+            saveState();
+            renderFridgeSection();
+        }
+
+        function removeFridgeIngredient(index) {
+            state.fridge.ingredients.splice(index, 1);
+            saveState();
+            renderFridgeSection();
+        }
+
+        function addMissingFridgeIngredientsToShopping(recipeIndex) {
+            const recipe = state.fridge.recipes[recipeIndex];
+            if (!recipe || !Array.isArray(recipe.missingIngredients) || recipe.missingIngredients.length === 0) {
+                showToast('Hai già tutti gli ingredienti in casa!', '🎉');
+                return;
+            }
+            recipe.missingIngredients.forEach(ing => {
+                state.shopping.fridgeExtras.push({
+                    name: ing.name,
+                    qty: Number(ing.qty) || 1,
+                    unit: ing.unit || 'pz',
+                    aisle: AISLES[ing.aisle] ? ing.aisle : 'Ortofrutta'
+                });
+            });
+            saveState();
+            updateShoppingBadge();
+            showToast('Ingredienti mancanti aggiunti alla Spesa!', '🛒');
+        }
+
+        function renderFridgeSection() {
+            const tagsContainer = document.getElementById('fridge-ingredients-tags');
+            document.getElementById('fridge-ing-count').textContent = `${state.fridge.ingredients.length} articoli`;
+
+            if (state.fridge.ingredients.length === 0) {
+                tagsContainer.innerHTML = `<span class="text-xs text-stone-400 italic">Nessun ingrediente inserito. Scatta una foto o scrivili qui sopra.</span>`;
+            } else {
+                tagsContainer.innerHTML = state.fridge.ingredients.map((ing, idx) => `
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-semibold px-2.5 py-1 rounded-full">
+                        <span>${ing}</span>
+                        <button onclick="removeFridgeIngredient(${idx})" class="text-emerald-700 hover:text-red-600 font-bold">✕</button>
+                    </span>
+                `).join('');
+            }
+
+            const resultsContainer = document.getElementById('fridge-recipes-results');
+            if (!state.fridge.recipes || state.fridge.recipes.length === 0) {
+                resultsContainer.innerHTML = '';
+                return;
+            }
+
+            resultsContainer.innerHTML = state.fridge.recipes.map((rec, idx) => {
+                const missingCount = (rec.missingIngredients || []).length;
+                return `
+                    <div class="bg-white rounded-3xl border border-stone-200/80 p-4 shadow-2xs">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">${rec.emoji || '🍳'}</span>
+                                <div>
+                                    <h4 class="font-extrabold text-stone-900 text-sm">${rec.title}</h4>
+                                    <span class="text-[11px] text-stone-500">⏱️ ${rec.prepTime || '20 min'} ${rec.applianceUsed ? `• 🔌 ${rec.applianceUsed}` : ''}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-stone-600 mb-2.5">${rec.description || ''}</p>
+                        <div class="bg-stone-50 rounded-2xl p-3 mb-3 space-y-1.5 text-xs">
+                            <div>
+                                <span class="font-bold text-emerald-800">✅ Già in frigo: </span>
+                                <span class="text-stone-700">${(rec.ingredientsInFridge || []).join(', ')}</span>
+                            </div>
+                            ${missingCount > 0 ? `
+                                <div>
+                                    <span class="font-bold text-amber-800">🛒 Mancanti: </span>
+                                    <span class="text-stone-700">${rec.missingIngredients.map(m => `${m.name} (${formatQty(m.qty, m.unit)})`).join(', ')}</span>
+                                </div>
+                            ` : `<div class="font-bold text-emerald-700">🎉 Hai già tutto in casa!</div>`}
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="openFridgeRecipeDetail(${idx})" class="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs rounded-xl">
+                                Procedimento
+                            </button>
+                            ${missingCount > 0 ? `
+                                <button onclick="addMissingFridgeIngredientsToShopping(${idx})" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl">
+                                    + Mancanti a Spesa
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 8. TAB 3: ESTRATTORE HUROM (WEB AI + MANUALE)
+        // =========================================================================
+        function getAllHuromRecipes() {
+            return [...state.hurom.customRecipes, ...DEFAULT_HUROM_RECIPES];
+        }
+
+        function renderHuromSection() {
+            const toggle = document.getElementById('hurom-auto-toggle');
+            if (toggle) toggle.checked = state.hurom.autoUpdate;
+
+            const cats = ['Tutti', 'Energia', 'Detox', 'Immunità', 'Latti Vegetali', 'Digestivo'];
+            document.getElementById('hurom-category-filters').innerHTML = cats.map(c => {
+                const active = state.hurom.category === c;
+                return `
+                    <button onclick="selectHuromCategory('${c}')"
+                        class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                            active ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-stone-600 border-stone-200'
+                        }">
+                        ${c}
+                    </button>
+                `;
+            }).join('');
+
+            const all = getAllHuromRecipes().filter(r => state.hurom.category === 'Tutti' || r.category === state.hurom.category);
+            const grid = document.getElementById('hurom-recipes-grid');
+
+            grid.innerHTML = all.map(rec => {
+                const mult = state.shopping.huromSelected[rec.id] || 0;
+                return `
+                    <div class="bg-white rounded-2xl border ${mult > 0 ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-stone-200/80'} p-3.5 shadow-2xs flex flex-col justify-between">
+                        <div onclick="openHuromDetailModal('${rec.id}')" class="cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-2xl">${rec.emoji || '🧃'}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800">${rec.category}</span>
+                            </div>
+                            <h4 class="font-extrabold text-stone-900 text-sm leading-snug mb-1">${rec.title}</h4>
+                            <p class="text-[11px] text-stone-500 line-clamp-1 mb-2.5">${rec.ingredients.map(i => i.name).join(', ')}</p>
+                        </div>
+                        <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-stone-400">💧 ${rec.yieldMl * (mult || 1)} ml</span>
+                            <button onclick="toggleHuromInShopping('${rec.id}')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                                    mult > 0 ? 'bg-emerald-600 text-white' : 'bg-stone-100 hover:bg-emerald-50 text-stone-700'
+                                }">
+                                ${mult > 0 ? `✓ In Spesa (${mult}x)` : '+ Spesa'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectHuromCategory(cat) {
+            state.hurom.category = cat;
+            renderHuromSection();
+        }
+
+        function toggleHuromInShopping(id) {
+            if (state.shopping.huromSelected[id]) {
+                delete state.shopping.huromSelected[id];
+                showToast('Estratto rimosso dalla spesa', '🗑️');
+            } else {
+                state.shopping.huromSelected[id] = 1;
+                showToast('Estratto aggiunto alla spesa!', '🧃');
+            }
+            saveState();
+            renderHuromSection();
+            updateShoppingBadge();
+        }
+
+        function handleHuromWebSearch(e) {
+            e.preventDefault();
+            const q = document.getElementById('hurom-web-input').value.trim();
+            fetchHuromRecipesFromWeb(q);
+        }
+
+        async function fetchHuromRecipesFromWeb(topic = '', isBackground = false) {
+            const banner = document.getElementById('hurom-loading-banner');
+            const textEl = document.getElementById('hurom-loading-text');
+            if (!isBackground && banner) {
+                textEl.textContent = topic ? `Ricerca estratti "${topic}" dal web...` : 'Scoperta nuove ricette Hurom dal web...';
+                banner.classList.remove('hidden');
+            }
+
+            const existing = getAllHuromRecipes().map(r => r.title).join(', ');
+            const allergiesStr = getAllergiesPromptText();
+            const prompt = `Cerca sul web e crea 4 ricette reali per estrattore a freddo lento Hurom ${topic ? `sul tema: "${topic}"` : 'con ingredienti di stagione in Italia'}.
+Escludi: ${allergiesStr}. Non ripetere: [${existing}].
+Restituisci SOLO un array JSON valido:
+[
+  {
+    "title": "Nome estratto",
+    "category": "Detox|Energia|Immunità|Latti Vegetali|Digestivo",
+    "emoji": "🧃",
+    "yieldMl": 500,
+    "tip": "Consiglio pratico su filtro Hurom o preparazione",
+    "ingredients": [
+      { "name": "Ingrediente", "qty": 200, "unit": "g", "aisle": "Ortofrutta" }
+    ]
+  }
+]`;
+
+            try {
+                const rawText = await callGeminiSecure({ prompt, useSearch: true });
+                const list = extractJsonFromText(rawText);
+                if (Array.isArray(list) && list.length > 0) {
+                    const mapped = list.map((item, i) => ({
+                        id: `hurom_web_${Date.now()}_${i}`,
+                        title: item.title,
+                        category: item.category || 'Energia',
+                        emoji: item.emoji || '🧃',
+                        yieldMl: Number(item.yieldMl) || 500,
+                        tip: item.tip || 'Filtro a fori fini.',
+                        ingredients: (item.ingredients || []).map(ing => ({
+                            name: ing.name,
+                            qty: Number(ing.qty) || 100,
+                            unit: ['g', 'ml', 'pz'].includes(ing.unit) ? ing.unit : 'g',
+                            aisle: AISLES[ing.aisle] ? ing.aisle : 'Ortofrutta'
+                        }))
+                    }));
+                    state.hurom.customRecipes = [...mapped, ...state.hurom.customRecipes];
+                    state.hurom.lastSync = Date.now();
+                    saveState();
+                    renderHuromSection();
+                    if (!isBackground) showToast(`Aggiunte ${mapped.length} ricette Hurom dal web!`, '✨');
+                }
+            } catch (err) {
+                if (!isBackground) showToast(err.message || 'Ricerca web Hurom non riuscita.', '⚠️');
+            } finally {
+                if (banner) banner.classList.add('hidden');
+            }
+        }
+
+        function toggleHuromAutoUpdate(enabled) {
+            state.hurom.autoUpdate = enabled;
+            saveState();
+            showToast(enabled ? 'Auto-aggiornamento Hurom 24h attivo' : 'Auto-aggiornamento disattivato', '🔄');
+        }
+
+        function openNewHuromModal() {
+            document.getElementById('new-hurom-title').value = '';
+            document.getElementById('new-hurom-tip').value = '';
+            const rows = document.getElementById('manual-hurom-ing-rows');
+            rows.innerHTML = '';
+            addManualHuromIngRow();
+            addManualHuromIngRow();
+            document.getElementById('new-hurom-modal').classList.remove('hidden');
+        }
+
+        function closeNewHuromModal() {
+            document.getElementById('new-hurom-modal').classList.add('hidden');
+        }
+
+        function addManualHuromIngRow() {
+            const rows = document.getElementById('manual-hurom-ing-rows');
+            const div = document.createElement('div');
+            div.className = 'grid grid-cols-12 gap-1.5 items-center';
+            div.innerHTML = `
+                <input type="text" placeholder="Ingrediente" required class="ing-name col-span-5 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1.5 text-xs">
+                <input type="number" placeholder="Qtà" step="0.5" required class="ing-qty col-span-2 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1.5 text-xs">
+                <select class="ing-unit col-span-2 bg-stone-50 border border-stone-200 rounded-lg px-1 py-1.5 text-xs">
+                    <option value="g">g</option>
+                    <option value="ml">ml</option>
+                    <option value="pz">pz</option>
+                </select>
+                <select class="ing-aisle col-span-3 bg-stone-50 border border-stone-200 rounded-lg px-1 py-1.5 text-xs">
+                    <option value="Ortofrutta">Ortofrutta</option>
+                    <option value="Frutta Secca e Semi">Frutta Secca</option>
+                    <option value="Spezie, Erbe e Condimenti">Spezie</option>
+                    <option value="Dispensa, Cereali e Legumi">Dispensa</option>
+                </select>
+            `;
+            rows.appendChild(div);
+        }
+
+        function saveNewManualHuromRecipe(e) {
+            e.preventDefault();
+            const title = document.getElementById('new-hurom-title').value.trim();
+            const category = document.getElementById('new-hurom-category').value;
+            const yieldMl = Number(document.getElementById('new-hurom-ml').value) || 500;
+            const tip = document.getElementById('new-hurom-tip').value.trim() || 'Filtro a fori fini.';
+
+            const ingredients = [];
+            document.querySelectorAll('#manual-hurom-ing-rows > div').forEach(row => {
+                const name = row.querySelector('.ing-name').value.trim();
+                const qty = Number(row.querySelector('.ing-qty').value);
+                const unit = row.querySelector('.ing-unit').value;
+                const aisle = row.querySelector('.ing-aisle').value;
+                if (name && qty > 0) ingredients.push({ name, qty, unit, aisle });
+            });
+
+            if (!title || ingredients.length === 0) return;
+
+            state.hurom.customRecipes.unshift({
+                id: `hurom_manual_${Date.now()}`,
+                title,
+                category,
+                emoji: '🧃',
+                yieldMl,
+                tip,
+                ingredients
+            });
+            saveState();
+            closeNewHuromModal();
+            renderHuromSection();
+            showToast('Ricetta Hurom salvata!', '✅');
+        }
+
+        // =========================================================================
+        // 9. TAB 4: LISTA DELLA SPESA UNIFICATA
+        // =========================================================================
+        function getUnifiedShoppingItems() {
+            const map = {};
+            const familyMult = getFamilyMultiplier();
+
+            const addToMap = (name, qty, unit, aisle) => {
+                const cleanName = String(name || '').trim();
+                if (!cleanName) return;
+                const validAisle = AISLES[aisle] ? aisle : 'Extra';
+                const key = `${cleanName.toLowerCase()}_${unit}`;
+                if (!map[key]) {
+                    map[key] = { key, name: cleanName, qty: 0, unit, aisle: validAisle };
+                }
+                map[key].qty += Number(qty) || 0;
+            };
+
+            state.shopping.planDaysSynced.forEach(day => {
+                const dayMeals = state.weeklyPlan[day];
+                if (!dayMeals) return;
+                MEAL_TYPES.forEach(m => {
+                    const meal = dayMeals[m.key];
+                    if (meal && Array.isArray(meal.ingredients)) {
+                        meal.ingredients.forEach(ing => addToMap(ing.name, ing.qty * familyMult, ing.unit, ing.aisle));
+                    }
+                });
+            });
+
+            const allHurom = getAllHuromRecipes();
+            Object.entries(state.shopping.huromSelected).forEach(([recId, mult]) => {
+                const rec = allHurom.find(r => r.id === recId);
+                if (!rec) return;
+                rec.ingredients.forEach(ing => addToMap(ing.name, ing.qty * mult, ing.unit, ing.aisle));
+            });
+
+            state.shopping.fridgeExtras.forEach(ing => addToMap(ing.name, ing.qty, ing.unit, ing.aisle));
+
+            return Object.values(map);
+        }
+
+        function updateShoppingBadge() {
+            const unified = getUnifiedShoppingItems();
+            let count = 0;
+            unified.forEach(i => { if (!state.shopping.checked[i.key]) count++; });
+            state.shopping.manualItems.forEach((m, idx) => { if (!state.shopping.checked[`manual_${idx}_${m}`]) count++; });
+
+            const badge = document.getElementById('nav-shopping-badge');
+            const totalBadge = document.getElementById('shopping-total-badge');
+            if (totalBadge) totalBadge.textContent = `${unified.length + state.shopping.manualItems.length} articoli`;
+
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderShoppingSection() {
+            const sourcesEl = document.getElementById('shopping-sources-summary');
+            const syncedDaysCount = state.shopping.planDaysSynced.length;
+            const huromCount = Object.keys(state.shopping.huromSelected).length;
+            const fridgeExtrasCount = state.shopping.fridgeExtras.length;
+
+            if (syncedDaysCount === 0 && huromCount === 0 && fridgeExtrasCount === 0) {
+                sourcesEl.innerHTML = `<p class="text-xs text-stone-400 italic">Nessun pasto o estratto selezionato. Invia la settimana dal tab Piano o aggiungi estratti Hurom.</p>`;
+            } else {
+                sourcesEl.innerHTML = `
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                        ${syncedDaysCount > 0 ? `
+                            <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-xl font-bold flex items-center gap-1.5">
+                                <span>📅 ${syncedDaysCount} giorni Meal Prep (${getFamilyMultiplier()}x)</span>
+                                <button onclick="clearPlanFromShopping()" class="text-emerald-700 hover:text-red-600">✕</button>
+                            </span>
+                        ` : ''}
+                        ${huromCount > 0 ? `
+                            <span class="bg-teal-50 text-teal-900 border border-teal-200 px-2.5 py-1 rounded-xl font-bold flex items-center gap-1.5">
+                                <span>🧃 ${huromCount} estratti Hurom</span>
+                                <button onclick="clearHuromFromShopping()" class="text-teal-700 hover:text-red-600">✕</button>
+                            </span>
+                        ` : ''}
+                        ${fridgeExtrasCount > 0 ? `
+                            <span class="bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-xl font-bold flex items-center gap-1.5">
+                                <span>📸 ${fridgeExtrasCount} extra Frigo</span>
+                                <button onclick="clearFridgeExtrasFromShopping()" class="text-amber-700 hover:text-red-600">✕</button>
+                            </span>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            const unified = getUnifiedShoppingItems();
+            const aislesContainer = document.getElementById('shopping-aisles-container');
+            const actionsBar = document.getElementById('shopping-actions-bar');
+
+            if (unified.length === 0 && state.shopping.manualItems.length === 0) {
+                actionsBar.classList.add('hidden');
+                aislesContainer.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-stone-200/80 p-8 text-center">
+                        <div class="text-4xl mb-2">🛒</div>
+                        <h3 class="font-extrabold text-stone-800 text-sm mb-1">Lista della spesa vuota</h3>
+                        <p class="text-xs text-stone-500">Sincronizza il menu settimanale o gli estratti Hurom per calcolare automaticamente tutto ciò che serve.</p>
+                    </div>
+                `;
+                updateShoppingBadge();
+                return;
+            }
+
+            actionsBar.classList.remove('hidden');
+
+            const grouped = {};
+            unified.forEach(item => {
+                if (!grouped[item.aisle]) grouped[item.aisle] = [];
+                grouped[item.aisle].push(item);
+            });
+
+            if (state.shopping.manualItems.length > 0) {
+                grouped['Extra'] = state.shopping.manualItems.map((txt, idx) => ({
+                    key: `manual_${idx}_${txt}`,
+                    name: txt,
+                    qty: null,
+                    unit: null,
+                    isManual: true,
+                    manualIdx: idx
+                }));
+            }
+
+            const sortedAisles = Object.keys(grouped).sort((a, b) => (AISLES[a]?.order || 99) - (AISLES[b]?.order || 99));
+
+            aislesContainer.innerHTML = sortedAisles.map(aisle => {
+                const icon = AISLES[aisle]?.icon || '📦';
+                const items = grouped[aisle];
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200/80 shadow-2xs overflow-hidden">
+                        <div class="bg-stone-100/80 px-3.5 py-2 border-b border-stone-200/60 flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-stone-700">${icon} ${aisle}</span>
+                            <span class="text-[10px] font-bold text-stone-400">${items.length}</span>
+                        </div>
+                        <div class="divide-y divide-stone-100">
+                            ${items.map(item => {
+                                const checked = Boolean(state.shopping.checked[item.key]);
+                                return `
+                                    <div class="flex items-center justify-between py-2.5 px-3.5 ${checked ? 'bg-stone-50/70' : ''}">
+                                        <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0 select-none">
+                                            <input type="checkbox" ${checked ? 'checked' : ''}
+                                                onchange="toggleShoppingCheck('${item.key.replace(/'/g, "\\'")}')"
+                                                class="w-5 h-5 rounded-md border-stone-300 text-emerald-600 focus:ring-emerald-500">
+                                            <span class="text-xs sm:text-sm font-medium truncate ${checked ? 'line-through text-stone-400' : 'text-stone-800'}">
+                                                ${item.name}
+                                            </span>
+                                        </label>
+                                        ${item.qty !== null ? `
+                                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ml-2 ${checked ? 'bg-stone-100 text-stone-400' : 'bg-emerald-50 text-emerald-800'}">
+                                                ${formatQty(item.qty, item.unit)}
+                                            </span>
+                                        ` : `
+                                            <button onclick="removeManualShoppingItem(${item.manualIdx})" class="text-xs text-stone-400 hover:text-red-600 px-1.5">✕</button>
+                                        `}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateShoppingBadge();
+        }
+
+        function toggleShoppingCheck(key) {
+            if (state.shopping.checked[key]) delete state.shopping.checked[key];
+            else state.shopping.checked[key] = true;
+            saveState();
+            renderShoppingSection();
+        }
+
+        function addManualShoppingItem(e) {
+            e.preventDefault();
+            const input = document.getElementById('manual-shopping-input');
+            const val = input.value.trim();
+            if (!val) return;
+            state.shopping.manualItems.push(val);
+            input.value = '';
+            saveState();
+            renderShoppingSection();
+        }
+
+        function removeManualShoppingItem(idx) {
+            state.shopping.manualItems.splice(idx, 1);
+            saveState();
+            renderShoppingSection();
+        }
+
+        function clearPlanFromShopping() {
+            state.shopping.planDaysSynced = [];
+            saveState();
+            renderShoppingSection();
+        }
+
+        function clearHuromFromShopping() {
+            state.shopping.huromSelected = {};
+            saveState();
+            renderShoppingSection();
+        }
+
+        function clearFridgeExtrasFromShopping() {
+            state.shopping.fridgeExtras = [];
+            saveState();
+            renderShoppingSection();
+        }
+
+        function clearCheckedShoppingItems() {
+            state.shopping.manualItems = state.shopping.manualItems.filter((m, idx) => !state.shopping.checked[`manual_${idx}_${m}`]);
+            state.shopping.checked = {};
+            saveState();
+            renderShoppingSection();
+            showToast('Spunte azzerate', '✨');
+        }
+
+        function openResetShoppingModal() {
+            document.getElementById('reset-shopping-modal').classList.remove('hidden');
+        }
+
+        function closeResetShoppingModal() {
+            document.getElementById('reset-shopping-modal').classList.add('hidden');
+        }
+
+        function executeResetShopping() {
+            state.shopping = { planDaysSynced: [], huromSelected: {}, fridgeExtras: [], manualItems: [], checked: {} };
+            saveState();
+            closeResetShoppingModal();
+            renderShoppingSection();
+            showToast('Lista della spesa svuotata', '🗑️');
+        }
+
+        function copyShoppingListWhatsApp() {
+            const unified = getUnifiedShoppingItems();
+            if (unified.length === 0 && state.shopping.manualItems.length === 0) return;
+
+            let text = `🛒 *LISTA SPESA FAMIGLIA (${getFamilyMultiplier()}x porzioni)*\n\n`;
+            const byAisle = {};
+
+            unified.forEach(i => {
+                if (!state.shopping.checked[i.key]) {
+                    if (!byAisle[i.aisle]) byAisle[i.aisle] = [];
+                    byAisle[i.aisle].push(`- ${i.name}: *${formatQty(i.qty, i.unit)}*`);
+                }
+            });
+
+            state.shopping.manualItems.forEach((m, idx) => {
+                if (!state.shopping.checked[`manual_${idx}_${m}`]) {
+                    if (!byAisle['Extra']) byAisle['Extra'] = [];
+                    byAisle['Extra'].push(`- ${m}`);
+                }
+            });
+
+            Object.entries(byAisle).forEach(([aisle, rows]) => {
+                text += `📌 *${aisle.toUpperCase()}*\n${rows.join('\n')}\n\n`;
+            });
+
+            const ta = document.createElement('textarea');
+            ta.value = text.trim();
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Lista copiata per WhatsApp!', '📋');
+            } catch (e) {
+                showToast('Errore copia testo', '⚠️');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // =========================================================================
+        // 10. TAB 5: SETUP FAMIGLIA, ELETTRODOMESTICI, STILI & SICUREZZA API
+        // =========================================================================
+        function renderSettingsSection() {
+            const mult = getFamilyMultiplier();
+            const badge = document.getElementById('settings-total-portions-badge');
+            if (badge) badge.textContent = `${mult}x porzioni`;
+
+            // 1. Membri della famiglia
+            const membersContainer = document.getElementById('family-members-list');
+            membersContainer.innerHTML = (state.family.members || []).map(member => `
+                <div class="flex items-center justify-between p-2.5 rounded-2xl border ${member.active ? 'bg-emerald-50/50 border-emerald-200' : 'bg-stone-50 border-stone-200 opacity-60'}">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0 select-none">
+                        <input type="checkbox" ${member.active ? 'checked' : ''}
+                            onchange="toggleFamilyMemberActive('${member.id}')"
+                            class="w-4 h-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+                        <div class="truncate">
+                            <span class="text-xs font-extrabold text-stone-900 block truncate">${member.name}</span>
+                            <span class="text-[10px] font-semibold text-stone-500">${member.role} • Porzione ${member.factor}x</span>
+                        </div>
+                    </label>
+                    ${state.family.members.length > 1 ? `
+                        <button type="button" onclick="removeFamilyMember('${member.id}')"
+                            class="text-xs text-stone-400 hover:text-red-600 px-2 py-1" title="Rimuovi membro">✕</button>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            // 2. Elettrodomestici
+            const allAppliances = Array.from(new Set([...DEFAULT_APPLIANCES, ...(state.family.appliances || [])]));
+            document.getElementById('appliances-chips-container').innerHTML = allAppliances.map(app => {
+                const active = (state.family.appliances || []).includes(app);
+                return `
+                    <button type="button" onclick="toggleApplianceChip('${app.replace(/'/g, "\\'")}')"
+                        class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                            active
+                                ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
+                                : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+                        }">
+                        ${active ? '✓ ' : '+ '}${app}
+                    </button>
+                `;
+            }).join('');
+
+            // 3. Stili culinari / tipologia piatti
+            document.getElementById('styles-chips-container').innerHTML = CULINARY_STYLES.map(style => {
+                const active = (state.family.styles || []).includes(style);
+                return `
+                    <button type="button" onclick="toggleStyleChip('${style.replace(/'/g, "\\'")}')"
+                        class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                            active
+                                ? 'bg-amber-500 text-stone-950 border-amber-500 shadow-2xs'
+                                : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+                        }">
+                        ${active ? '★ ' : ''}${style}
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('family-style-notes').value = state.family.styleNotes || '';
+            document.getElementById('family-custom-allergies').value = state.family.customAllergies || '';
+
+            // 4. Allergie
+            document.getElementById('allergies-chips-container').innerHTML = COMMON_ALLERGIES.map(allergy => {
+                const active = (state.family.allergies || []).includes(allergy);
+                return `
+                    <button type="button" onclick="toggleAllergyChip('${allergy}')"
+                        class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                            active
+                                ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+                                : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
+                        }">
+                        ${active ? '🚫 ' : ''}${allergy}
+                    </button>
+                `;
+            }).join('');
+
+            // 5. Configurazione API
+            setApiModeUI(state.apiConfig.mode);
+            document.getElementById('setting-proxy-url').value = state.apiConfig.proxyUrl || '/.netlify/functions/gemini';
+            document.getElementById('setting-proxy-pin').value = state.apiConfig.proxyPin || '';
+            document.getElementById('setting-direct-key').value = state.apiConfig.directKey || '';
+        }
+
+        function addFamilyMember(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-member-name');
+            const roleSelect = document.getElementById('new-member-role');
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            const [factorStr, roleLabel] = roleSelect.value.split('|');
+            state.family.members.push({
+                id: `m_${Date.now()}`,
+                name,
+                role: roleLabel || 'Adulto',
+                factor: parseFloat(factorStr) || 1.0,
+                active: true
+            });
+            nameInput.value = '';
+            saveState();
+            renderSettingsSection();
+            updateHeaderSummary();
+            updateShoppingBadge();
+            showToast(`${name} aggiunto alla famiglia!`, '👨‍👩‍👧‍👦');
+        }
+
+        function toggleFamilyMemberActive(id) {
+            const member = state.family.members.find(m => m.id === id);
+            if (!member) return;
+            member.active = !member.active;
+            if (getActiveMembers().length === 0) {
+                member.active = true;
+                showToast('Deve esserci almeno 1 membro attivo', 'ℹ️');
+                return;
+            }
+            saveState();
+            renderSettingsSection();
+            updateHeaderSummary();
+            updateShoppingBadge();
+        }
+
+        function removeFamilyMember(id) {
+            if (state.family.members.length <= 1) return;
+            state.family.members = state.family.members.filter(m => m.id !== id);
+            if (getActiveMembers().length === 0) state.family.members[0].active = true;
+            saveState();
+            renderSettingsSection();
+            updateHeaderSummary();
+            updateShoppingBadge();
+        }
+
+        function toggleApplianceChip(app) {
+            const idx = state.family.appliances.indexOf(app);
+            if (idx > -1) state.family.appliances.splice(idx, 1);
+            else state.family.appliances.push(app);
+            saveState();
+            renderSettingsSection();
+        }
+
+        function addCustomAppliance(e) {
+            e.preventDefault();
+            const input = document.getElementById('custom-appliance-input');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!state.family.appliances.includes(val)) {
+                state.family.appliances.push(val);
+            }
+            input.value = '';
+            saveState();
+            renderSettingsSection();
+            showToast(`${val} aggiunto!`, '🔌');
+        }
+
+        function toggleStyleChip(style) {
+            const idx = state.family.styles.indexOf(style);
+            if (idx > -1) state.family.styles.splice(idx, 1);
+            else state.family.styles.push(style);
+            saveState();
+            renderSettingsSection();
+            updateHeaderSummary();
+        }
+
+        function toggleAllergyChip(allergy) {
+            const idx = state.family.allergies.indexOf(allergy);
+            if (idx > -1) state.family.allergies.splice(idx, 1);
+            else state.family.allergies.push(allergy);
+            saveState();
+            renderSettingsSection();
+            updateHeaderSummary();
+        }
+
+        function saveFamilyPreferences() {
+            state.family.styleNotes = document.getElementById('family-style-notes').value.trim();
+            state.family.customAllergies = document.getElementById('family-custom-allergies').value.trim();
+            saveState();
+            updateHeaderSummary();
+            showToast('Preferenze salvate!', '✅');
+        }
+
+        function setApiMode(mode) {
+            state.apiConfig.mode = mode;
+            setApiModeUI(mode);
+        }
+
+        function setApiModeUI(mode) {
+            const btnProxy = document.getElementById('btn-mode-proxy');
+            const btnDirect = document.getElementById('btn-mode-direct');
+            const panelProxy = document.getElementById('panel-api-proxy');
+            const panelDirect = document.getElementById('panel-api-direct');
+
+            if (mode === 'proxy') {
+                btnProxy.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-white text-emerald-900 shadow-2xs';
+                btnDirect.className = 'py-2 px-3 rounded-xl text-xs font-bold text-stone-500';
+                panelProxy.classList.remove('hidden');
+                panelDirect.classList.add('hidden');
+            } else {
+                btnDirect.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-white text-amber-900 shadow-2xs';
+                btnProxy.className = 'py-2 px-3 rounded-xl text-xs font-bold text-stone-500';
+                panelDirect.classList.remove('hidden');
+                panelProxy.classList.add('hidden');
+            }
+        }
+
+        function saveApiSettings() {
+            state.apiConfig.proxyUrl = document.getElementById('setting-proxy-url').value.trim() || '/.netlify/functions/gemini';
+            state.apiConfig.proxyPin = document.getElementById('setting-proxy-pin').value.trim();
+            state.apiConfig.directKey = document.getElementById('setting-direct-key').value.trim();
+            saveState();
+            updateHeaderSummary();
+            showToast('Configurazione sicurezza AI salvata!', '🔐');
+        }
+
+        async function testAiConnection() {
+            saveApiSettings();
+            showToast('Verifica connessione AI in corso...', '⏳');
+            try {
+                const reply = await callGeminiSecure({ prompt: 'Rispondi solo con: OK', useSearch: false });
+                if (reply) showToast('Connessione AI attiva e funzionante!', '✅');
+            } catch (err) {
+                showToast(err.message || 'Connessione non riuscita', '⚠️');
+            }
+        }
+
+        // =========================================================================
+        // 11. MODALI DETTAGLIO RICETTE & UTILITY
+        // =========================================================================
+        function openMealDetailModal(day, mealTypeKey) {
+            const meal = state.weeklyPlan[day]?.[mealTypeKey];
+            if (!meal) return;
+            const mult = getFamilyMultiplier();
+            const isMidweek = meal.prepType === 'midweek_prep';
+
+            document.getElementById('detail-modal-emoji').textContent = meal.emoji || '🍽️';
+            document.getElementById('detail-modal-tag').textContent = `${day} • ${mealTypeKey.toUpperCase()} • ${isMidweek ? `PREP ${meal.prepDayOffset || day} ${meal.prepTime || ''}` : `BATCH ${state.family.batchPrepDay}`}`;
+            document.getElementById('detail-modal-title').textContent = meal.title;
+            document.getElementById('detail-modal-meta').textContent = `Calibrato per ${mult}x porzioni • ⏱️ ${meal.prepDurationMin || 20} min • 🔌 ${meal.applianceUsed || 'Standard'}`;
+            document.getElementById('detail-modal-desc').textContent = meal.description || '';
+
+            document.getElementById('detail-modal-ingredients').innerHTML = (meal.ingredients || []).map(ing => `
+                <li class="py-2 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-stone-800">${ing.name}</span>
+                    <span class="font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg">
+                        ${formatQty(ing.qty * mult, ing.unit)}
+                    </span>
+                </li>
+            `).join('');
+
+            document.getElementById('detail-modal-steps').innerHTML = (meal.steps || ['Prepara gli ingredienti e procedi con la cottura.'])
+                .map(s => `<li class="leading-relaxed">${s}</li>`).join('');
+
+            document.getElementById('detail-modal-tip').textContent = meal.mealPrepTip || 'Conserva in contenitore ermetico in frigorifero.';
+
+            document.getElementById('detail-modal-footer').innerHTML = isMidweek
+                ? `
+                    <button onclick="exportSingleMidweekPrepToCalendar('${day}', '${mealTypeKey}')" class="flex-1 py-3 bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold text-xs rounded-2xl flex items-center justify-center gap-1.5">
+                        <span>📅</span><span>Salva in Calendario</span>
+                    </button>
+                    <button onclick="closeRecipeDetailModal()" class="px-5 py-3 bg-stone-900 text-white font-bold text-xs rounded-2xl">Chiudi</button>
+                `
+                : `
+                    <button onclick="closeRecipeDetailModal()" class="flex-1 py-3 bg-stone-900 text-white font-bold text-xs rounded-2xl">Chiudi</button>
+                `;
+            document.getElementById('recipe-detail-modal').classList.remove('hidden');
+        }
+
+        function openFridgeRecipeDetail(idx) {
+            const rec = state.fridge.recipes[idx];
+            if (!rec) return;
+
+            document.getElementById('detail-modal-emoji').textContent = rec.emoji || '🍳';
+            document.getElementById('detail-modal-tag').textContent = 'RICETTA ANTI-SPRECO FRIGO';
+            document.getElementById('detail-modal-title').textContent = rec.title;
+            document.getElementById('detail-modal-meta').textContent = `Porzioni famiglia: ${getFamilyMultiplier()}x • ⏱️ ${rec.prepTime || '20 min'} ${rec.applianceUsed ? `• 🔌 ${rec.applianceUsed}` : ''}`;
+            document.getElementById('detail-modal-desc').textContent = rec.description || '';
+
+            const allIngs = [
+                ...(rec.ingredientsInFridge || []).map(n => `<li class="py-2 flex justify-between text-xs"><span class="font-semibold text-stone-800">${n}</span><span class="text-emerald-700 font-bold">✅ In frigo</span></li>`),
+                ...(rec.missingIngredients || []).map(m => `<li class="py-2 flex justify-between text-xs"><span class="font-semibold text-stone-800">${m.name}</span><span class="text-amber-800 font-bold">🛒 ${formatQty(m.qty, m.unit)}</span></li>`)
+            ];
+            document.getElementById('detail-modal-ingredients').innerHTML = allIngs.join('');
+
+            document.getElementById('detail-modal-steps').innerHTML = (rec.steps || [])
+                .map(s => `<li class="leading-relaxed">${s}</li>`).join('');
+
+            document.getElementById('detail-modal-tip').textContent = 'Consuma subito o conserva in frigo per massimo 48 ore.';
+            document.getElementById('detail-modal-footer').innerHTML = `
+                <button onclick="closeRecipeDetailModal()" class="flex-1 py-3 bg-stone-900 text-white font-bold text-xs rounded-2xl">Chiudi</button>
+            `;
+            document.getElementById('recipe-detail-modal').classList.remove('hidden');
+        }
+
+        function openHuromDetailModal(id) {
+            const rec = getAllHuromRecipes().find(r => r.id === id);
+            if (!rec) return;
+            const mult = state.shopping.huromSelected[id] || 1;
+
+            document.getElementById('detail-modal-emoji').textContent = rec.emoji || '🧃';
+            document.getElementById('detail-modal-tag').textContent = `ESTRATTORE HUROM • ${rec.category}`;
+            document.getElementById('detail-modal-title').textContent = rec.title;
+            document.getElementById('detail-modal-meta').textContent = `Resa: ${rec.yieldMl * mult} ml`;
+            document.getElementById('detail-modal-desc').textContent = 'Estratto a freddo lento per preservare vitamine ed enzimi.';
+
+            document.getElementById('detail-modal-ingredients').innerHTML = rec.ingredients.map(ing => `
+                <li class="py-2 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-stone-800">${ing.name}</span>
+                    <span class="font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg">${formatQty(ing.qty * mult, ing.unit)}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('detail-modal-steps').innerHTML = `
+                <li>Lava e taglia gli ingredienti a pezzetti adatti alla tramoggia Hurom.</li>
+                <li>Inserisci alternando ingredienti morbidi e fibrosi.</li>
+                <li>Servi subito o conserva in bottiglia di vetro piena al massimo.</li>
+            `;
+            document.getElementById('detail-modal-tip').textContent = rec.tip || 'Filtro a fori fini.';
+            document.getElementById('detail-modal-footer').innerHTML = `
+                <button onclick="toggleHuromInShopping('${rec.id}'); closeRecipeDetailModal();" class="flex-1 py-3 bg-emerald-600 text-white font-bold text-xs rounded-2xl">
+                    ${state.shopping.huromSelected[rec.id] ? 'Rimuovi dalla Spesa' : 'Aggiungi alla Spesa'}
+                </button>
+            `;
+            document.getElementById('recipe-detail-modal').classList.remove('hidden');
+        }
+
+        function closeRecipeDetailModal() {
+            document.getElementById('recipe-detail-modal').classList.add('hidden');
+        }
+
+        function formatQty(qty, unit) {
+            const clean = Math.round(Number(qty) * 10) / 10;
+            if (unit === 'pz' && clean === 0.5) return '½ pz';
+            return `${clean} ${unit}`;
+        }
+
+        function openInstallModal() {
+            document.getElementById('install-modal').classList.remove('hidden');
+        }
+
+        function closeInstallModal() {
+            document.getElementById('install-modal').classList.add('hidden');
+        }
+
+        let toastTimer;
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            const box = document.getElementById('toast-msg');
+            box.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2500);
+        }
+
+        function initManifest() {
+            const manifest = {
+                name: 'Famiglia & Cucina Prep',
+                short_name: 'Cucina Prep',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#fafaf9',
+                theme_color: '#065f46',
+                icons: [{
+                    src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23065f46'/><text y='.9em' font-size='70' x='14'>🥗</text></svg>",
+                    sizes: '192x192',
+                    type: 'image/svg+xml'
+                }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initManifest();
+            loadState();
+            updateHeaderSummary();
+            renderWeeklyPlan();
+            updateShoppingBadge();
+
+            if (state.hurom.autoUpdate && (Date.now() - state.hurom.lastSync > ONE_DAY_MS)) {
+                const hasConfig = (state.apiConfig.mode === 'direct' && state.apiConfig.directKey) || state.apiConfig.proxyUrl;
+                if (hasConfig) {
+                    setTimeout(() => fetchHuromRecipesFromWeb('', true), 2500);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
